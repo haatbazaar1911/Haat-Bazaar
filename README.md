@@ -48,7 +48,7 @@ All public tables use RLS. Privileged implementations are kept in the non-expose
 
 ## Email OTP
 
-The login UI collects a full name and email address, requests a Supabase email OTP, verifies it, and stores the name in `public.profiles.full_name`.
+The login UI collects a full name and email address and requests a Supabase email OTP. Supabase creates a pending Auth user; a database trigger creates that user's profile from the submitted name. After OTP verification the account is active, and returning sign-ins refresh the profile name.
 
 For numeric OTP delivery, the Supabase Auth Magic Link email template must use `{{ .Token }}`, not `{{ .ConfirmationURL }}`. Production SMTP and the final Site URL/redirect allow list must be configured in the Supabase Dashboard. See [the launch checklist](docs/VERCEL_LAUNCH_CHECKLIST.md).
 
