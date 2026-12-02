@@ -353,3 +353,8 @@ create policy "audit admin insert" on public.admin_audit_logs for insert to auth
 -- Important: checkout creation, price/stock revalidation, stock reservation, order splitting,
 -- ₹25 checkout-level delivery fee and state transitions must be implemented in trusted server code
 -- or transactional database functions before accepting real customer orders.
+
+-- Keep membership visibility non-recursive: members see their own membership rows only.
+drop policy if exists "shop members see memberships" on public.shop_members;
+create policy "users see own memberships" on public.shop_members
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
