@@ -58,19 +58,30 @@ export default function LoginPage() {
       });
       if (verifyError) throw verifyError;
       if (!data.user) throw new Error("आपका अकाउंट सत्यापित नहीं हो सका।");
+
       const verifiedName = fullName.trim() || String(data.user.user_metadata?.full_name ?? "");
-      const { error: profileError } = await supabase.from("profiles").upsert(
-        {
-          id: data.user.id,
-          full_name: verifiedName,
-          preferred_language: "hi",
-        },
-        { onConflict: "id" },
-      );
-      if (profileError) throw profileError;
+      const { data: existingProfile, error: lookupError } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+
+      const profilePayload = {
+        full_name: verifiedName,
+        preferred_language: "hi" as const,
+      };
+      const profileResult = existingProfile
+        ? await supabase.from("profiles").update(profilePayload).eq("id", data.user.id)
+        : await supabase.from("profiles").insert({ id: data.user.id, ...profilePayload });
+      if (profileResult.error) throw profileResult.error;
+
       const requested = new URLSearchParams(window.location.search).get("next");
-      const destination = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/";
+      const destination = requested && requested.startsWith("/") && !requested.startsWith("//")
+        ? requested
+        : "/";
       router.replace(destination);
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP सत्यापित नहीं हो सका।");
     } finally {
@@ -88,7 +99,7 @@ export default function LoginPage() {
         </div>
         <span className="eyebrow">ईमेल से सुरक्षित लॉगिन</span>
         <h1>{step === "details" ? "अपना अकाउंट बनाएँ या लॉगिन करें" : "ईमेल OTP दर्ज करें"}</h1>
-        <p className="muted">अपना नाम और ईमेल दर्ज करें। पहली बार OTP सत्यापित करने पर आपका अकाउंट बन जाएगा; अगली बार इसी ईमेल से लॉगिन कर सकेंगे।</p>
+        <p className="muted">अपना नाम और ईमेल दर्ज करें। पहली बार OTP सत्यापित करने पर आपका अकाउंट सक्रिय होगा; अगली बार इसी ईमेल से लॉगिन कर सकेंगे।</p>
 
         {step === "details" ? (
           <form onSubmit={sendOtp}>
@@ -102,15 +113,15 @@ export default function LoginPage() {
           <form onSubmit={verifyOtp}>
             <p className="muted">OTP भेजा गया: <b>{email}</b></p>
             <label htmlFor="otp">ईमेल से मिला OTP</label>
-            <input id="otp" inputMode="numeric" autoComplete="one-time-code" placeholder="6 अंकों का OTP" value={otp} onChange={(event) => setOtp(event.target.value)} required minLength={6} maxLength={8} />
+            <input id="otp" inputMode="numeric" autoComplete="one-time-code" placeholder="6 अंकों का OTP" value={otp} onChange={(event) => setOtp(event.target.value)} required pattern="[0-9]{6}" minLength={6} maxLength={6} />
             <button className="checkout-button" disabled={busy}>{busy ? "सत्यापित कर रहे हैं…" : "सत्यापित करें और आगे बढ़ें"}</button>
             <button type="button" className="text-button" onClick={() => { setStep("details"); setOtp(""); setMessage(""); }}>ईमेल या नाम बदलें</button>
           </form>
         )}
 
-        {message && <p className="success-message">{message}</p>}
-        {error && <p className="error-message">{error}</p>}
-        <div className="auth-foot"><ShieldCheck size={16} /> OTP सत्यापन के बाद ही अकाउंट बनेगा। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।</div>
+        {message && <p className="success-message" role="status">{message}</p>}
+        {error && <p className="error-message" role="alert">{error}</p>}
+        <div className="auth-foot"><ShieldCheck size={16} /> OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।</div>
       </section>
     </main>
   );
