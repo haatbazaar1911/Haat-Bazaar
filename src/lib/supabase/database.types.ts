@@ -964,6 +964,10 @@ export type Database = {
         }
         Returns: string
       }
+      admin_create_category: {
+        Args: { p_icon?: string; p_locale?: string; p_name: string }
+        Returns: string
+      }
       admin_create_market: {
         Args: { p_district: string; p_name: string; p_village: string }
         Returns: string
