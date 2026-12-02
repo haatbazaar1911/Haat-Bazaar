@@ -1,45 +1,12 @@
 "use server";
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-
-async function requireAdmin() {
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) redirect("/login");
-  if (user.app_metadata?.role !== "admin") redirect("/");
-  return supabase;
-}
-
-export async function reviewShop(formData: FormData) {
-  const supabase = await requireAdmin();
-  const shopId = String(formData.get("shopId") ?? "");
-  const decision = String(formData.get("decision") ?? "");
-  if (!shopId || !["approved", "rejected", "suspended", "pending"].includes(decision)) {
-    throw new Error("Invalid shop review request.");
-  }
-  const { error } = await supabase.rpc("admin_review_shop", {
-    target_shop: shopId,
-    decision: decision as "approved" | "rejected" | "suspended" | "pending",
-    review_note: undefined,
-  });
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin");
-}
-
-export async function reviewProductSubmission(formData: FormData) {
-  const supabase = await requireAdmin();
-  const submissionId = String(formData.get("submissionId") ?? "");
-  const decision = String(formData.get("decision") ?? "");
-  if (!submissionId || !["approved", "rejected"].includes(decision)) {
-    throw new Error("Invalid product review request.");
-  }
-  const { error } = await supabase.rpc("admin_review_product_submission", {
-    target_submission: submissionId,
-    decision: decision as "approved" | "rejected",
-    review_note: undefined,
-  });
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin");
-}
+function value(data:FormData,key:string){return String(data.get(key)??"").trim();}
+async function adminClient(){const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login");if(user.app_metadata?.role!=="admin")redirect("/");return supabase;}
+export async function reviewShop(formData:FormData){const s=await adminClient();const id=value(formData,"shopId"),decision=value(formData,"decision");if(!id||!["approved","rejected","suspended","pending"].includes(decision))throw new Error("Invalid shop review.");const {error}=await s.rpc("admin_review_shop",{target_shop:id,decision:decision as "approved"|"rejected"|"suspended"|"pending",review_note:undefined});if(error)throw new Error(error.message);revalidatePath("/admin");}
+export async function reviewProductSubmission(formData:FormData){const s=await adminClient();const id=value(formData,"submissionId"),decision=value(formData,"decision");if(!id||!["approved","rejected"].includes(decision))throw new Error("Invalid product review.");const {error}=await s.rpc("admin_review_product_submission",{target_submission:id,decision:decision as "approved"|"rejected",review_note:undefined});if(error)throw new Error(error.message);revalidatePath("/admin");}
+export async function createMarket(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_create_market",{p_name:value(formData,"name"),p_district:value(formData,"district"),p_village:value(formData,"village")});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");}
+export async function createCatalogueProduct(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_create_catalogue_product",{p_name:value(formData,"name"),p_locale:value(formData,"locale")||"hi",p_unit:value(formData,"unit")||"kg",p_category_id:null,p_description:value(formData,"description")||undefined});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/");}
+export async function setProfileRole(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_set_profile_role",{p_user_id:value(formData,"userId"),p_role:value(formData,"role")});if(error)throw new Error(error.message);revalidatePath("/admin");}
+export async function assignDelivery(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_assign_delivery",{p_order_id:value(formData,"orderId"),p_partner_id:value(formData,"partnerId")});if(error)throw new Error(error.message);revalidatePath("/admin");}
