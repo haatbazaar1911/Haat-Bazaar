@@ -121,3 +121,31 @@ Current development status at the time this section was added:
 - Rampur Bazaar exists but is closed pending delivery verification and a real approved/open shop with live stock.
 - Shri Ram General Store has catalogue listings prepared, but its owner is not yet verified and its listings remain unavailable until actual prices and stock are entered.
 - Production Supabase, email OTP delivery, domain, and Vercel are not configured.
+
+
+## Release 1 preparation update — 2026-12-02
+
+Implemented on `feature/pilot-foundation` and applied to the development Supabase project:
+
+- Progressive locality readiness record with admin-only delivery notes.
+- Locality activation requires verified delivery coverage and an approved, open shop with at least one active, stocked listing.
+- Localities automatically close if delivery verification is removed, or if the last qualifying shop/listing becomes unavailable.
+- Shop applications can be submitted to a closed locality so shop onboarding can happen before launch.
+- Authenticated users can discover market names for shop applications; customer marketplace screens still filter to active markets.
+- Shop profile editing and shop open/closed control.
+- Shopkeeper catalogue search and category filters, including child subcategories.
+- Shopkeepers cannot reactivate listings suspended by an admin through direct listing updates or CSV upserts.
+- CSV imports reject duplicate product IDs.
+- Delivery readiness records are not readable by anonymous users.
+- Security and health advisor checks returned no lints after these migrations.
+
+Current operational blockers:
+- Development Supabase currently has no Auth users or profiles; therefore there is not yet an admin login or a verified shop owner.
+- Shri Ram General Store has 96 catalogue listings prepared, but all remain unavailable until its owner is verified and real prices/stock are entered.
+- Rampur Bazaar remains closed until delivery coverage is verified and at least one approved/open shop has active stock.
+- Email OTP delivery/SMTP and production Auth settings are not configured.
+- Production Supabase and Vercel credentials/project are not configured.
+- The latest feature-branch commits do not yet have a recorded CI run. Earlier CI passed on an older commit and a later older commit failed typecheck; the reported missing generated RPC types and implicit callback type were corrected afterwards, but the current head still requires a fresh CI run.
+- Product image upload/storage and exact one-to-one reconciliation of every item shown in the uploaded screen recording remain release-candidate checks.
+
+No changes have been merged to `main`; no Vercel deployment has been made.
