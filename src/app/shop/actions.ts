@@ -88,6 +88,7 @@ export async function importCatalogueCsv(formData:FormData){
  for(const key of ["product_id","price","unit","stock"])if(index(key)<0)throw new Error(`CSV में ${key} column होना चाहिए।`);
  const rows=lines.slice(1).map((line,i)=>{const cols=parseCsvLine(line);const productId=cols[index("product_id")]??"";const price=Number(cols[index("price")]);const unit=cols[index("unit")]??"";const stock=Number(cols[index("stock")]);if(!productId||!unit||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0)throw new Error(`CSV row ${i+2} में product_id, price, unit या stock गलत है।`);return {shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"};});
  const ids=rows.map(r=>r.product_id);
+ if(new Set(ids).size!==ids.length)throw new Error("CSV में एक product_id दो बार नहीं आ सकता।");
  const {data:validProducts,error:productError}=await supabase.from("catalogue_products").select("id").in("id",ids).eq("is_active",true);
  if(productError)throw new Error(productError.message);
  if((validProducts??[]).length!==new Set(ids).size)throw new Error("CSV में कोई product_id catalogue में नहीं मिला या inactive है।");
