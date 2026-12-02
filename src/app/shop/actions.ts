@@ -59,3 +59,14 @@ export async function submitNewProduct(formData: FormData) {
   if(error) throw new Error(error.message);
   revalidatePath("/shop");
 }
+
+export async function updateShopOrder(formData:FormData){
+ const {supabase}=await signedInClient();
+ const {error}=await supabase.rpc("shop_update_order",{
+  target_order:field(formData,"orderId"),
+  next_status:field(formData,"status") as "accepted"|"rejected"|"packing"|"packed",
+  note:field(formData,"note")||undefined
+ });
+ if(error)throw new Error(error.message);
+ revalidatePath("/shop");
+}
