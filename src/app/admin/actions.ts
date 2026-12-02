@@ -12,3 +12,22 @@ export async function setProfileRole(formData:FormData){const s=await adminClien
 export async function assignDelivery(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_assign_delivery",{p_order_id:value(formData,"orderId"),p_partner_id:value(formData,"partnerId")});if(error)throw new Error(error.message);revalidatePath("/admin");}
 
 export async function createCategory(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_create_category",{p_name:value(formData,"name"),p_locale:value(formData,"locale")||"hi",p_icon:value(formData,"icon")||undefined});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/");}
+
+export async function setListingStatus(formData:FormData){
+ const s=await adminClient();
+ const {error}=await s.rpc("admin_set_listing_status",{
+  p_listing_id:value(formData,"listingId"),
+  p_status:value(formData,"status") as "active"|"paused"|"suspended"|"out_of_stock"
+ });
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");
+}
+export async function setMarketActive(formData:FormData){
+ const s=await adminClient();
+ const {error}=await s.rpc("admin_set_market_active",{
+  p_market_id:value(formData,"marketId"),
+  p_is_active:value(formData,"isActive")==="true"
+ });
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");
+}
