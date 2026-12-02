@@ -425,6 +425,41 @@ export type Database = {
         }
         Relationships: []
       }
+      market_delivery_coverage: {
+        Row: {
+          is_verified: boolean
+          market_id: string
+          notes: string | null
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          is_verified?: boolean
+          market_id: string
+          notes?: string | null
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          is_verified?: boolean
+          market_id?: string
+          notes?: string | null
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_delivery_coverage_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: true
+            referencedRelation: "markets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string
@@ -1018,6 +1053,10 @@ export type Database = {
       }
       admin_set_market_active: {
         Args: { p_is_active: boolean; p_market_id: string }
+        Returns: undefined
+      }
+      admin_set_market_delivery_coverage: {
+        Args: { p_is_verified: boolean; p_market_id: string; p_notes?: string | null }
         Returns: undefined
       }
       admin_set_profile_role: {
