@@ -43,7 +43,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
    }).select("id").single();
    if(addressError)throw addressError;
    const {data:checkoutId,error:checkoutError}=await supabase.rpc("create_customer_checkout",{
-    p_market_id:marketId,p_address_id:address.id,p_items:cart.map(line=>({listing_id:line.shop.listingId,quantity:line.quantity})),p_customer_note:null,p_locale:"hi"
+    p_market_id:marketId,p_address_id:address.id,p_items:cart.map(line=>({listing_id:line.shop.listingId,quantity:line.quantity})),p_customer_note:undefined,p_locale:"hi"
    });
    if(checkoutError)throw checkoutError;
    setCheckoutDone(checkoutId);setCart([]);
