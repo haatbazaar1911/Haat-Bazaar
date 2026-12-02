@@ -972,6 +972,16 @@ export type Database = {
         Args: { p_district: string; p_name: string; p_village: string }
         Returns: string
       }
+      admin_list_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          role: string
+        }[]
+      }
       admin_list_shops: {
         Args: Record<PropertyKey, never>
         Returns: {
