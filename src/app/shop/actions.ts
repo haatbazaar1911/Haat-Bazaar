@@ -104,10 +104,18 @@ export async function updateShopListing(formData:FormData){
  if(mode==="remove"){
   const {error}=await supabase.from("shop_listings").update({status:"suspended",is_available:false}).eq("id",listingId).eq("shop_id",shopId);
   if(error)throw new Error(error.message);
- }else{
-  const stock=mode==="stock"?Number(field(formData,"stock")):0;
+ }else if(mode==="details"){
+  const price=Number(field(formData,"price")),unit=field(formData,"unit");
+  if(!Number.isFinite(price)||price<0||!unit||unit.length>32)throw new Error("कृपया सही कीमत और इकाई भरें।");
+  const {error}=await supabase.from("shop_listings").update({price,unit}).eq("id",listingId).eq("shop_id",shopId);
+  if(error)throw new Error(error.message);
+ }else if(mode==="stock"){
+  const stock=Number(field(formData,"stock"));
+  if(!Number.isFinite(stock)||stock<0)throw new Error("स्टॉक शून्य या उससे अधिक होना चाहिए।");
   const {error}=await supabase.from("shop_listings").update({stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"}).eq("id",listingId).eq("shop_id",shopId);
   if(error)throw new Error(error.message);
+ }else{
+  throw new Error("अमान्य listing कार्रवाई।");
  }
  revalidatePath("/shop");
 }
