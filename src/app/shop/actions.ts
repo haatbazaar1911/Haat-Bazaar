@@ -48,6 +48,69 @@ export async function addCatalogueListing(formData: FormData) {
   revalidatePath("/shop");
 }
 
+export async function addCatalogueListings(formData:FormData){
+ const {supabase}=await signedInClient();
+ const shopId=field(formData,"shopId");
+ const productIds=formData.getAll("productIds").map(String).filter(Boolean);
+ if(!shopId||productIds.length===0)throw new Error("कम से कम एक सामान चुनें।");
+ const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();
+ const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
+ if(memberError||!membership||memberShop?.status!=="approved")throw new Error("केवल स्वीकृत दुकान में ही सामान जोड़ा जा सकता है।");
+ const rows=productIds.map(productId=>{
+  const price=Number(field(formData,`price_${productId}`));
+  const unit=field(formData,`unit_${productId}`)||"kg";
+  const stock=Number(field(formData,`stock_${productId}`));
+  if(!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0||!unit)throw new Error("चुने गए हर सामान की सही कीमत और स्टॉक भरें।");
+  return {shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"};
+ });
+ const {error}=await supabase.from("shop_listings").upsert(rows,{onConflict:"shop_id,product_id"});
+ if(error)throw new Error(error.message);
+ revalidatePath("/shop");
+}
+function parseCsvLine(line:string){
+ const fields:string[]=[];let value="",quoted=false;
+ for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&quoted){value+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===","&&!quoted){fields.push(value.trim());value="";}else value+=ch;}
+ fields.push(value.trim());return fields;
+}
+export async function importCatalogueCsv(formData:FormData){
+ const {supabase}=await signedInClient();
+ const shopId=field(formData,"shopId");
+ const file=formData.get("csvFile");
+ if(!(file instanceof File)||file.size===0||file.size>1024*1024)throw new Error("1 MB से छोटी CSV फ़ाइल चुनें।");
+ const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();
+ const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
+ if(memberError||!membership||memberShop?.status!=="approved")throw new Error("केवल स्वीकृत दुकान ही CSV import कर सकती है।");
+ const lines=(await file.text()).replace(/^\uFEFF/,"").split(/\r?\n/).filter(line=>line.trim());
+ if(lines.length<2||lines.length>201)throw new Error("CSV में header और अधिकतम 200 product rows होने चाहिए।");
+ const headers=parseCsvLine(lines[0]).map(h=>h.toLowerCase());
+ const index=(key:string)=>headers.indexOf(key);
+ for(const key of ["product_id","price","unit","stock"])if(index(key)<0)throw new Error(`CSV में ${key} column होना चाहिए।`);
+ const rows=lines.slice(1).map((line,i)=>{const cols=parseCsvLine(line);const productId=cols[index("product_id")]??"";const price=Number(cols[index("price")]);const unit=cols[index("unit")]??"";const stock=Number(cols[index("stock")]);if(!productId||!unit||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0)throw new Error(`CSV row ${i+2} में product_id, price, unit या stock गलत है।`);return {shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"};});
+ const ids=rows.map(r=>r.product_id);
+ const {data:validProducts,error:productError}=await supabase.from("catalogue_products").select("id").in("id",ids).eq("is_active",true);
+ if(productError)throw new Error(productError.message);
+ if((validProducts??[]).length!==new Set(ids).size)throw new Error("CSV में कोई product_id catalogue में नहीं मिला या inactive है।");
+ const {error}=await supabase.from("shop_listings").upsert(rows,{onConflict:"shop_id,product_id"});
+ if(error)throw new Error(error.message);
+ revalidatePath("/shop");
+}
+export async function updateShopListing(formData:FormData){
+ const {supabase}=await signedInClient();
+ const shopId=field(formData,"shopId"),listingId=field(formData,"listingId"),mode=field(formData,"mode");
+ const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();
+ const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
+ if(memberError||!membership||memberShop?.status!=="approved")throw new Error("दुकान की अनुमति नहीं है।");
+ if(mode==="remove"){
+  const {error}=await supabase.from("shop_listings").update({status:"suspended",is_available:false}).eq("id",listingId).eq("shop_id",shopId);
+  if(error)throw new Error(error.message);
+ }else{
+  const stock=mode==="stock"?Number(field(formData,"stock")):0;
+  const {error}=await supabase.from("shop_listings").update({stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"}).eq("id",listingId).eq("shop_id",shopId);
+  if(error)throw new Error(error.message);
+ }
+ revalidatePath("/shop");
+}
+
 export async function submitNewProduct(formData: FormData) {
   const {supabase,user}=await signedInClient();
   const shopId=field(formData,"shopId");
