@@ -637,6 +637,7 @@ export type Database = {
           image_path: string | null
           locale: string
           name: string
+          product_id: string | null
           proposed_unit: string
           review_note: string | null
           reviewed_at: string | null
@@ -654,6 +655,7 @@ export type Database = {
           image_path?: string | null
           locale?: string
           name: string
+          product_id?: string | null
           proposed_unit?: string
           review_note?: string | null
           reviewed_at?: string | null
@@ -670,6 +672,7 @@ export type Database = {
           image_path?: string | null
           locale?: string
           name?: string
+          product_id?: string | null
           proposed_unit?: string
           review_note?: string | null
           reviewed_at?: string | null
@@ -684,6 +687,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_submissions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "catalogue_products"
             referencedColumns: ["id"]
           },
           {
@@ -869,6 +879,7 @@ export type Database = {
         Row: {
           address: string | null
           created_at: string
+          created_by: string | null
           description: string | null
           id: string
           is_open: boolean
@@ -884,6 +895,7 @@ export type Database = {
         Insert: {
           address?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
           is_open?: boolean
@@ -898,6 +910,7 @@ export type Database = {
         Update: {
           address?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
           is_open?: boolean
@@ -910,6 +923,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "shops_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "shops_market_id_fkey"
             columns: ["market_id"]
@@ -924,12 +944,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_review_product_submission: {
+        Args: {
+          decision: Database["public"]["Enums"]["submission_status"]
+          review_note?: string
+          target_submission: string
+        }
+        Returns: string
+      }
+      admin_review_shop: {
+        Args: {
+          decision: Database["public"]["Enums"]["shop_status"]
+          review_note?: string
+          target_shop: string
+        }
+        Returns: undefined
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_assigned_delivery_partner: {
         Args: { target_order: string }
         Returns: boolean
       }
       is_shop_member: { Args: { target_shop: string }; Returns: boolean }
+      partner_update_delivery: {
+        Args: {
+          collected_amount?: number
+          next_status: string
+          note?: string
+          target_order: string
+        }
+        Returns: undefined
+      }
+      shop_update_order: {
+        Args: {
+          next_status: Database["public"]["Enums"]["order_status"]
+          note?: string
+          target_order: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "customer" | "shopkeeper" | "delivery_partner" | "admin"
