@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/server";
 import {addCatalogueListing,applyForShop,submitNewProduct,updateShopOrder} from "./actions";
 export const dynamic="force-dynamic";
 export default async function ShopLanding({searchParams}:{searchParams:Promise<{application?:string}>}){
- const params=await searchParams;const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login");
+ const params=await searchParams;const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login?next=%2Fshop");
  const [{data:markets},{data:memberships},{data:products},{data:profile}]=await Promise.all([
   supabase.from("markets").select("id,name,district,village").eq("is_active",true).order("district"),
   supabase.from("shop_members").select("shop_id,membership_role,shops(id,name,status,market_id)").order("created_at",{ascending:false}),
