@@ -1,112 +1,29 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { reviewProductSubmission, reviewShop } from "./actions";
-
-export const dynamic = "force-dynamic";
-
-export default async function AdminLanding() {
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) redirect("/login");
-  if (user.app_metadata?.role !== "admin") redirect("/");
-
-  const [{ data: shops, error: shopsError }, { data: submissions, error: submissionsError }] = await Promise.all([
-    supabase.from("shops").select("id,name,owner_name,phone,status,created_at").eq("status", "pending").order("created_at", { ascending: true }),
-    supabase.from("product_submissions").select("id,name,locale,proposed_unit,status,created_at,shops(name)").eq("status", "pending").order("created_at", { ascending: true }),
-  ]);
-
-  return (
-    <main className="min-h-screen bg-[#f5f3ec] p-5 sm:p-8">
-      <div className="mx-auto max-w-6xl">
-        <Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link>
-        <header className="mt-8">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#a66b36]">Marketplace control</p>
-          <h1 className="mt-2 text-3xl font-bold text-[#183b2e]">Super Admin</h1>
-          <p className="mt-2 text-stone-600">दुकानों और नए catalogue products की मंज़ूरी यहीं से करें।</p>
-        </header>
-
-        <section className="mt-8 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-stone-200 bg-white p-5">
-            <p className="text-sm text-stone-500">दुकान आवेदन लंबित</p>
-            <p className="mt-2 text-3xl font-bold text-[#174c38]">{shops?.length ?? 0}</p>
-          </div>
-          <div className="rounded-2xl border border-stone-200 bg-white p-5">
-            <p className="text-sm text-stone-500">नए उत्पाद लंबित</p>
-            <p className="mt-2 text-3xl font-bold text-[#174c38]">{submissions?.length ?? 0}</p>
-          </div>
-        </section>
-
-        <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold text-[#183b2e]">दुकान की मंज़ूरी</h2>
-            <span className="text-sm text-stone-500">{shops?.length ?? 0} लंबित</span>
-          </div>
-          {shopsError ? <p className="mt-4 text-sm text-red-700">दुकान आवेदन लोड नहीं हो पाए: {shopsError.message}</p> : null}
-          {!shopsError && !shops?.length ? <p className="mt-4 text-sm text-stone-500">अभी कोई नया दुकान आवेदन नहीं है।</p> : null}
-          <div className="mt-4 space-y-3">
-            {shops?.map((shop) => (
-              <article key={shop.id} className="rounded-xl border border-stone-200 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-semibold text-stone-900">{shop.name}</h3>
-                    <p className="mt-1 text-sm text-stone-500">{shop.owner_name || "मालिक का नाम नहीं दिया"} · {shop.phone || "फोन नहीं दिया"}</p>
-                    <p className="mt-1 text-xs text-stone-400">आवेदन: {new Date(shop.created_at).toLocaleDateString("hi-IN")}</p>
-                  </div>
-                  <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">मंज़ूरी लंबित</span>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <form action={reviewShop}>
-                    <input type="hidden" name="shopId" value={shop.id} />
-                    <input type="hidden" name="decision" value="approved" />
-                    <button className="rounded-lg bg-[#174c38] px-4 py-2 text-sm font-semibold text-white">मंज़ूर करें</button>
-                  </form>
-                  <form action={reviewShop}>
-                    <input type="hidden" name="shopId" value={shop.id} />
-                    <input type="hidden" name="decision" value="rejected" />
-                    <button className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700">अस्वीकार करें</button>
-                  </form>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold text-[#183b2e]">नए उत्पाद की मंज़ूरी</h2>
-            <span className="text-sm text-stone-500">{submissions?.length ?? 0} लंबित</span>
-          </div>
-          {submissionsError ? <p className="mt-4 text-sm text-red-700">उत्पाद आवेदन लोड नहीं हो पाए: {submissionsError.message}</p> : null}
-          {!submissionsError && !submissions?.length ? <p className="mt-4 text-sm text-stone-500">अभी कोई नया उत्पाद आवेदन नहीं है।</p> : null}
-          <div className="mt-4 space-y-3">
-            {submissions?.map((item) => (
-              <article key={item.id} className="rounded-xl border border-stone-200 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-semibold text-stone-900">{item.name}</h3>
-                    <p className="mt-1 text-sm text-stone-500">{item.shops?.name || "दुकान"} · {item.locale.toUpperCase()} · {item.proposed_unit}</p>
-                  </div>
-                  <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">मंज़ूरी लंबित</span>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <form action={reviewProductSubmission}>
-                    <input type="hidden" name="submissionId" value={item.id} />
-                    <input type="hidden" name="decision" value="approved" />
-                    <button className="rounded-lg bg-[#174c38] px-4 py-2 text-sm font-semibold text-white">Catalogue में जोड़ें</button>
-                  </form>
-                  <form action={reviewProductSubmission}>
-                    <input type="hidden" name="submissionId" value={item.id} />
-                    <input type="hidden" name="decision" value="rejected" />
-                    <button className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700">अस्वीकार करें</button>
-                  </form>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-        <p className="mt-6 text-xs text-stone-500">Admin access is verified on the server. Approval actions use protected database functions and write audit records.</p>
-      </div>
-    </main>
-  );
+import { reviewProductSubmission,reviewShop,createMarket,createCatalogueProduct,setProfileRole,assignDelivery } from "./actions";
+export const dynamic="force-dynamic";
+export default async function AdminLanding(){
+ const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user)redirect("/login");if(user.app_metadata?.role!=="admin")redirect("/");
+ const [{data:shops},{data:submissions},{data:markets},{data:products},{data:profiles},{data:orders}]=await Promise.all([
+  supabase.from("shops").select("id,name,owner_name,phone,status,created_at").order("created_at",{ascending:false}).limit(100),
+  supabase.from("product_submissions").select("id,name,locale,proposed_unit,status,created_at,shops(name)").eq("status","pending").order("created_at",{ascending:true}),
+  supabase.from("markets").select("id,name,district,village,is_active").order("district"),
+  supabase.from("catalogue_products").select("id,default_unit,product_translations(name,locale)").eq("is_active",true).order("created_at",{ascending:false}).limit(100),
+  supabase.from("profiles").select("id,full_name,phone,role").order("created_at",{ascending:false}).limit(100),
+  supabase.from("orders").select("id,checkout_id,shop_id,status,subtotal,created_at,shops(name),deliveries(status,partner_id)").order("created_at",{ascending:false}).limit(100)
+ ]);
+ const partners=(profiles??[]).filter(p=>p.role==="delivery_partner");
+ return <main className="min-h-screen bg-[#f5f3ec] p-5 sm:p-8"><div className="mx-auto max-w-6xl"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link>
+ <header className="mt-8"><p className="text-xs font-bold uppercase tracking-widest text-[#a66b36]">Marketplace control</p><h1 className="mt-2 text-3xl font-bold text-[#183b2e]">Super Admin</h1><p className="mt-2 text-stone-600">बाज़ार, catalogue, दुकानें, users और orders का संचालन।</p></header>
+ <section className="mt-8 grid gap-4 sm:grid-cols-4">{[{label:"दुकानें",count:shops?.length??0},{label:"नए उत्पाद लंबित",count:submissions?.length??0},{label:"बाज़ार",count:markets?.length??0},{label:"Orders",count:orders?.length??0}].map(x=><div key={x.label} className="rounded-2xl border bg-white p-5"><p className="text-sm text-stone-500">{x.label}</p><p className="mt-2 text-3xl font-bold text-[#174c38]">{x.count}</p></div>)}</section>
+ <section className="mt-8 grid gap-5 lg:grid-cols-2">
+  <div className="rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold text-[#183b2e]">नया बाज़ार जोड़ें</h2><form action={createMarket} className="mt-4 grid gap-3"><input name="name" required placeholder="बाज़ार का नाम" className="rounded-lg border p-3"/><input name="district" required placeholder="ज़िला" className="rounded-lg border p-3"/><input name="village" required placeholder="गाँव / कस्बा" className="rounded-lg border p-3"/><button className="rounded-lg bg-[#174c38] p-3 text-sm font-semibold text-white">बाज़ार बनाएं</button></form><div className="mt-4 space-y-2 text-sm">{markets?.map(m=><p key={m.id} className="border-t pt-2">{m.name} · {m.village}, {m.district}</p>)}</div></div>
+  <div className="rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold text-[#183b2e]">Master catalogue में सामान जोड़ें</h2><form action={createCatalogueProduct} className="mt-4 grid gap-3"><input name="name" required minLength={2} placeholder="सामान का नाम" className="rounded-lg border p-3"/><div className="grid grid-cols-2 gap-2"><select name="locale" className="rounded-lg border bg-white p-3"><option value="hi">हिन्दी</option><option value="en">English</option><option value="bho">भोजपुरी</option></select><input name="unit" defaultValue="kg" required placeholder="इकाई" className="rounded-lg border p-3"/></div><textarea name="description" placeholder="विवरण (वैकल्पिक)" className="rounded-lg border p-3"/><button className="rounded-lg bg-[#174c38] p-3 text-sm font-semibold text-white">Catalogue में जोड़ें</button></form><div className="mt-4 max-h-44 space-y-2 overflow-auto text-sm">{products?.map(p=><p key={p.id} className="border-t pt-2">{p.product_translations[0]?.name??"सामान"} · {p.default_unit}</p>)}</div></div>
+ </section>
+ <section className="mt-8 rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold text-[#183b2e]">दुकान आवेदन और नियंत्रण</h2><div className="mt-4 space-y-3">{shops?.map(shop=><article key={shop.id} className="rounded-xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><b>{shop.name}</b><p className="text-sm text-stone-500">{shop.owner_name} · {shop.phone}</p></div><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold">{shop.status}</span></div><div className="mt-3 flex flex-wrap gap-2">{(shop.status==="pending"?["approved","rejected"]:shop.status==="approved"?["suspended"]:["approved","pending"]).map(decision=><form action={reviewShop} key={decision}><input type="hidden" name="shopId" value={shop.id}/><input type="hidden" name="decision" value={decision}/><button className="rounded-lg border px-3 py-2 text-xs font-semibold">{decision==="approved"?"मंज़ूर करें":decision==="rejected"?"अस्वीकार करें":decision==="suspended"?"निलंबित करें":"फिर सक्रिय करें"}</button></form>)}</div></article>)}</div></section>
+ <section className="mt-8 rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold text-[#183b2e]">नए catalogue उत्पादों की समीक्षा</h2>{!submissions?.length&&<p className="mt-3 text-sm text-stone-500">कोई pending उत्पाद नहीं है।</p>}<div className="mt-4 space-y-3">{submissions?.map(item=><article key={item.id} className="rounded-xl border p-4"><b>{item.name}</b><p className="text-sm text-stone-500">{item.shops?.name} · {item.locale.toUpperCase()} · {item.proposed_unit}</p><div className="mt-3 flex gap-2">{["approved","rejected"].map(decision=><form action={reviewProductSubmission} key={decision}><input type="hidden" name="submissionId" value={item.id}/><input type="hidden" name="decision" value={decision}/><button className="rounded-lg border px-3 py-2 text-xs font-semibold">{decision==="approved"?"Catalogue में जोड़ें":"अस्वीकार करें"}</button></form>)}</div></article>)}</div></section>
+ <section className="mt-8 rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold text-[#183b2e]">User roles</h2><p className="mt-1 text-sm text-stone-500">Delivery partner या admin role केवल यहाँ से दें।</p><div className="mt-4 space-y-3">{profiles?.map(p=><form action={setProfileRole} key={p.id} className="flex flex-wrap items-center gap-2 border-t pt-3"><input type="hidden" name="userId" value={p.id}/><div className="min-w-0 flex-1"><b className="text-sm">{p.full_name||"नाम नहीं दिया"}</b><p className="truncate text-xs text-stone-400">{p.id}</p></div><select name="role" defaultValue={p.role} className="rounded-lg border bg-white p-2 text-xs"><option value="customer">Customer</option><option value="shopkeeper">Shopkeeper</option><option value="delivery_partner">Delivery partner</option><option value="admin">Admin</option></select><button className="rounded-lg border px-3 py-2 text-xs font-semibold">Role अपडेट</button></form>)}</div></section>
+ <section className="mt-8 rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold text-[#183b2e]">Orders और delivery assignment</h2>{!orders?.length&&<p className="mt-3 text-sm text-stone-500">अभी कोई order नहीं है।</p>}<div className="mt-4 space-y-3">{orders?.map(order=><article key={order.id} className="rounded-xl border p-4"><div className="flex flex-wrap justify-between gap-2"><div><b>{order.shops?.name??"दुकान"}</b><p className="text-xs text-stone-500">Order {order.id} · Checkout {order.checkout_id}</p></div><div className="text-right"><b>₹{Number(order.subtotal).toFixed(2)}</b><p className="text-xs text-stone-500">{order.status}</p></div></div><form action={assignDelivery} className="mt-3 flex flex-wrap gap-2"><input type="hidden" name="orderId" value={order.id}/><select name="partnerId" required className="min-w-0 flex-1 rounded-lg border bg-white p-2 text-xs"><option value="">Delivery partner चुनें</option>{partners.map(p=><option key={p.id} value={p.id}>{p.full_name||p.id}</option>)}</select><button className="rounded-lg bg-[#174c38] px-4 py-2 text-xs font-semibold text-white">Assign करें</button></form></article>)}</div></section>
+ </div></main>;
 }
