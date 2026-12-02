@@ -186,3 +186,28 @@ A policy audit found overlapping permissive policies on `markets` and `shop_list
 - The public listing SELECT policy continues to allow available listings and shop/admin-scoped reads.
 
 Post-migration verification: Supabase Security Advisor = no issues; Health Advisor = no issues; Performance Advisor = no issues. RLS remains enabled on all 20 public tables. This was verified against the development project only; the same migration must be applied and verified on the future production project before launch.
+
+## Production project provisioning — 2026-12-02 (latest status)
+
+This section supersedes earlier statements in this checklist that production Supabase had not yet been created.
+
+- Dedicated Supabase production project: `Haat Bazaar Production` (`islpyejbrhhnjnttrtvu`), region Mumbai (`ap-south-1`). The project creation quote was $0/month.
+- All 37 checked-in database migrations on `feature/pilot-foundation` have been applied to this production project, including the follow-up removal of the legacy duplicate `shop_listings` ALL policy.
+- Production catalogue was copied from the verified development catalogue: 98 products, 32 categories, 196 English/Hindi product translations and 64 category translations.
+- Rampur Bazaar and Shri Ram General Store were copied as an initial pilot setup. Rampur Bazaar remains inactive; Shri Ram General Store remains pending and closed.
+- 96 shop listings were copied. All 96 are explicitly `out_of_stock`, unavailable and have zero stock. No live price has been entered. Do not approve/open the shop or market until the owner is verified, real prices/units/stock are supplied, and delivery coverage is verified.
+- All 20 public tables have RLS enabled. Production Security Advisor and Health Advisor return no lints. The overlapping listing ALL policy was removed; Performance Advisor now reports informational unused-index notices only.
+- The temporary shop description does not contain the owner's email. The owner email is not stored in an arbitrary public shop field; link the shop only after that owner completes OTP sign-in.
+- Production Supabase URL: `https://islpyejbrhhnjnttrtvu.supabase.co`. Use the project's publishable key as `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; retrieve it from Supabase when configuring Vercel. Never commit keys.
+
+Still required before Vercel connection / production release:
+
+- Configure a verified SMTP sender and production Supabase Auth email template using `{{ .Token }}`; set the final Site URL and redirect allow list after the production domain is chosen.
+- Confirm the email/account that should become the first administrator. It must OTP sign in before its trusted `app_metadata.role` and profile role are provisioned.
+- The Shri Ram General Store owner must OTP sign in using the agreed owner email, then be linked to the shop as its owner.
+- Obtain and enter real prices, units and stock for the 96 listings. Keep them unavailable until that is done.
+- Verify Rampur delivery coverage and record the evidence before opening the market.
+- Complete end-to-end acceptance tests for OTP, customer checkout, multi-shop order splitting, vendor workflow, admin delivery assignment, delivery-partner workflow and customer tracking. The current GitHub CI covers TypeScript, ESLint and the Next.js production build; it is not a substitute for browser end-to-end tests.
+- Finalize privacy/terms, cancellation/refund rules, COD settlement and delivery-partner payout operations.
+- Connect Vercel only after these gates are complete and the pilot owner explicitly approves. No Vercel project has been connected and no deployment has been made.
+
