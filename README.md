@@ -40,7 +40,7 @@ Do not add service-role or secret keys to browser environment variables. Never c
 
 ## Database
 
-The ordered migrations in `supabase/migrations/` are the source of truth for database changes. `supabase/schema.sql` documents the original table foundation; apply the timestamped migrations in order to reproduce the current database.
+The ordered migrations in `supabase/migrations/` are the source of truth for database changes. `supabase/schema.sql` documents the original table foundation; apply the timestamped migrations in order to reproduce the current database. `supabase/seed.sql` safely adds six starter categories and 29 English/Hindi grocery catalogue products without creating fake markets, shops, prices or stock.
 
 The development Supabase project is separate from production. Production migrations must be applied and verified against the intended production project before launch.
 
@@ -52,7 +52,7 @@ The login UI collects a full name and email address and requests a Supabase emai
 
 For numeric OTP delivery, the Supabase Auth Magic Link email template must use `{{ .Token }}`, not `{{ .ConfirmationURL }}`. Production SMTP and the final Site URL/redirect allow list must be configured in the Supabase Dashboard. See [the launch checklist](docs/VERCEL_LAUNCH_CHECKLIST.md).
 
-In-app order notifications are implemented. Order-status email delivery is not enabled until an email provider and credentials are selected and tested.
+In-app order notifications are implemented. Order-status email delivery is not enabled until an email provider and credentials are selected and tested. Bhojpuri catalogue translations are intentionally pending native review.
 
 ## Development and release branches
 
