@@ -176,3 +176,13 @@ The following snapshot was checked directly against the development Supabase pro
 - Production Supabase, production SMTP, production auth URLs, Vercel project/environment variables and production domain are not configured. No Vercel deployment has been made.
 
 Do not open Rampur Bazaar or approve Shri Ram General Store solely to make the catalogue visible. First verify delivery coverage, verify the owner, enter actual listing prices/units/stock, then complete the locality readiness workflow. The development project must not be substituted for the production Supabase project.
+
+## RLS policy hardening — 2026-12-02
+
+A policy audit found overlapping permissive policies on `markets` and `shop_listings`. A corrective migration was applied to the development Supabase project and committed as `20261202235900_consolidate_market_and_listing_rls_policies.sql`:
+
+- Anonymous users can discover active markets only; authenticated shop applicants can discover markets that are not yet open.
+- Listing INSERT, UPDATE and DELETE permissions are separated. Shop members cannot insert, update or delete listings while the listing is admin-suspended; admins retain administrative control.
+- The public listing SELECT policy continues to allow available listings and shop/admin-scoped reads.
+
+Post-migration verification: Supabase Security Advisor = no issues; Health Advisor = no issues; Performance Advisor = no issues. RLS remains enabled on all 20 public tables. This was verified against the development project only; the same migration must be applied and verified on the future production project before launch.
