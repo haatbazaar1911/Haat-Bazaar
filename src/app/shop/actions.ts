@@ -52,7 +52,7 @@ export async function addCatalogueListings(formData:FormData){
  const {supabase}=await signedInClient();
  const shopId=field(formData,"shopId");
  const productIds=formData.getAll("productIds").map(String).filter(Boolean);
- if(!shopId||productIds.length===0)throw new Error("कम से कम एक सामान चुनें।");
+ if(!shopId||productIds.length===0)throw new Error("कम से कम एक सामान चुनें।");\n if(productIds.length>200||new Set(productIds).size!==productIds.length)throw new Error("एक बार में अधिकतम 200 अलग-अलग सामान चुनें।");
  const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();
  const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
  if(memberError||!membership||memberShop?.status!=="approved")throw new Error("केवल स्वीकृत दुकान में ही सामान जोड़ा जा सकता है।");
