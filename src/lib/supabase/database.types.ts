@@ -983,6 +983,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      submit_shop_application: {
+        Args: {
+          p_address: string
+          p_description?: string
+          p_market_id: string
+          p_owner_name: string
+          p_phone: string
+          p_shop_name: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "customer" | "shopkeeper" | "delivery_partner" | "admin"
