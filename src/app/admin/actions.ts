@@ -31,3 +31,14 @@ export async function setMarketActive(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/");
 }
+
+export async function setMarketDeliveryCoverage(formData:FormData){
+ const s=await adminClient();
+ const {error}=await s.rpc("admin_set_market_delivery_coverage",{
+  p_market_id:value(formData,"marketId"),
+  p_is_verified:value(formData,"isVerified")==="true",
+  p_notes:value(formData,"notes")||null
+ });
+ if(error) throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
+}
