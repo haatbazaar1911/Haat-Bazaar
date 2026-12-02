@@ -32,7 +32,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  const subtotal=cart.reduce((sum,line)=>sum+line.shop.price*line.quantity,0);
  const count=cart.reduce((sum,line)=>sum+line.quantity,0);
  function add(product:Product,shop:ShopOption){setCart(current=>{const found=current.find(x=>x.shop.listingId===shop.listingId);return found?current.map(x=>x.shop.listingId===shop.listingId?{...x,quantity:x.quantity+1}:x):[...current,{product,shop,quantity:1}];});setSelected(null);}
- function changeQty(index:number,delta:number){setCart(current=>current.map((x,i)=>i===index?{...x,quantity:Math.max(0,x.quantity+delta)}:x).filter(x=>x.quantity>0));}
+ function changeQty(index:number,delta:number){setCart(current=>current.map((x,i)=>i===index?{...x,quantity:Math.min(x.shop.stock,Math.max(0,x.quantity+delta))}:x).filter(x=>x.quantity>0));}
  async function placeOrder(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setError("");
   try{
