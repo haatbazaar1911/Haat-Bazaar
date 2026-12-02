@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Market={id:string;name:string;district:string;village:string};
 type ShopOption={id:string;listingId:string;name:string;price:number;unit:string;available:boolean;stock:number;marketId:string};
-type Product={id:string;name:string;en:string;unit:string;category:string;shops:ShopOption[]};
+type Product={id:string;name:string;en:string;unit:string;category:string;searchTerms:string[];shops:ShopOption[]};
 type CartLine={product:Product;shop:ShopOption;quantity:number};
 const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्याज|onion/i.test(name)?"🧅":/टमाटर|tomato/i.test(name)?"🍅":/चावल|rice/i.test(name)?"🍚":/दूध|milk/i.test(name)?"🥛":/केला|banana/i.test(name)?"🍌":/आटा|flour/i.test(name)?"🌾":"🛒";
 
@@ -28,7 +28,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  useEffect(()=>{let savedCart:CartLine[]=[];try{const saved=window.localStorage.getItem("haat-bazaar-cart");if(saved)savedCart=JSON.parse(saved) as CartLine[];}catch{}requestAnimationFrame(()=>{if(savedCart.length){setCart(savedCart);if(savedCart[0]?.shop.marketId)setMarketId(savedCart[0].shop.marketId);}hydrated.current=true;});},[]);
  useEffect(()=>{if(hydrated.current){try{window.localStorage.setItem("haat-bazaar-cart",JSON.stringify(cart));}catch{}}},[cart]);
  const market=markets.find(m=>m.id===marketId);
- const visibleProducts=useMemo(()=>products.map(p=>({...p,shops:p.shops.filter(s=>s.marketId===marketId&&s.available&&s.stock>0)})).filter(p=>p.shops.length>0&&(category==="सभी"||p.category===category)&&[p.name,p.en,...p.shops.map(s=>s.name)].join(" ").toLowerCase().includes(search.toLowerCase())),[products,search,marketId,category]);
+ const visibleProducts=useMemo(()=>products.map(p=>({...p,shops:p.shops.filter(s=>s.marketId===marketId&&s.available&&s.stock>0)})).filter(p=>p.shops.length>0&&(category==="सभी"||p.category===category)&&[p.name,p.en,...p.searchTerms,...p.shops.map(s=>s.name)].join(" ").toLowerCase().includes(search.toLowerCase())),[products,search,marketId,category]);
  const subtotal=cart.reduce((sum,line)=>sum+line.shop.price*line.quantity,0);
  const count=cart.reduce((sum,line)=>sum+line.quantity,0);
  function add(product:Product,shop:ShopOption){setCart(current=>{const found=current.find(x=>x.shop.listingId===shop.listingId);return found?current.map(x=>x.shop.listingId===shop.listingId?{...x,quantity:x.quantity+1}:x):[...current,{product,shop,quantity:1}];});setSelected(null);}
