@@ -765,6 +765,7 @@ export type Database = {
           id: string
           phone: string | null
           preferred_language: string
+          role: string
           updated_at: string
         }
         ComputedFields: never
@@ -774,6 +775,7 @@ export type Database = {
           id: string
           phone?: string | null
           preferred_language?: string
+          role?: string
           updated_at?: string
         }
         Update: {
@@ -782,6 +784,7 @@ export type Database = {
           id?: string
           phone?: string | null
           preferred_language?: string
+          role?: string
           updated_at?: string
         }
         Relationships: []
@@ -951,6 +954,20 @@ export type Database = {
         Args: { p_order_id: string; p_partner_id: string }
         Returns: string
       }
+      admin_create_catalogue_product: {
+        Args: {
+          p_category_id?: string
+          p_description?: string
+          p_locale: string
+          p_name: string
+          p_unit: string
+        }
+        Returns: string
+      }
+      admin_create_market: {
+        Args: { p_district: string; p_name: string; p_village: string }
+        Returns: string
+      }
       admin_review_product_submission: {
         Args: {
           decision: Database["public"]["Enums"]["submission_status"]
@@ -965,6 +982,10 @@ export type Database = {
           review_note?: string
           target_shop: string
         }
+        Returns: undefined
+      }
+      admin_set_profile_role: {
+        Args: { p_role: string; p_user_id: string }
         Returns: undefined
       }
       create_customer_checkout: {
