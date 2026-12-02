@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Search, ShoppingBasket, Store, Truck, X, Plus, Minus, ChevronDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -12,6 +13,8 @@ type CartLine={product:Product;shop:ShopOption;quantity:number};
 const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्याज|onion/i.test(name)?"🧅":/टमाटर|tomato/i.test(name)?"🍅":/चावल|rice/i.test(name)?"🍚":/दूध|milk/i.test(name)?"🥛":/केला|banana/i.test(name)?"🍌":/आटा|flour/i.test(name)?"🌾":"🛒";
 
 export default function MarketplaceClient({markets,products}:{markets:Market[];products:Product[]}) {
+ const router=useRouter();
+ const hydrated=useRef(false);
  const [marketId,setMarketId]=useState(markets[0]?.id??"");
  const [search,setSearch]=useState("");
  const [selected,setSelected]=useState<Product|null>(null);
@@ -21,8 +24,8 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  const [error,setError]=useState("");
  const [checkoutDone,setCheckoutDone]=useState("");
  const [marketMenu,setMarketMenu]=useState(false);
- useEffect(()=>{try{const saved=window.localStorage.getItem("haat-bazaar-cart");if(saved)setCart(JSON.parse(saved) as CartLine[]);}catch{}},[]);
- useEffect(()=>{try{window.localStorage.setItem("haat-bazaar-cart",JSON.stringify(cart));}catch{}},[cart]);
+ useEffect(()=>{let savedCart:CartLine[]=[];try{const saved=window.localStorage.getItem("haat-bazaar-cart");if(saved)savedCart=JSON.parse(saved) as CartLine[];}catch{}requestAnimationFrame(()=>{if(savedCart.length){setCart(savedCart);if(savedCart[0]?.shop.marketId)setMarketId(savedCart[0].shop.marketId);}hydrated.current=true;});},[]);
+ useEffect(()=>{if(hydrated.current){try{window.localStorage.setItem("haat-bazaar-cart",JSON.stringify(cart));}catch{}}},[cart]);
  const market=markets.find(m=>m.id===marketId);
  const visibleProducts=useMemo(()=>products.map(p=>({...p,shops:p.shops.filter(s=>s.marketId===marketId&&s.available&&s.stock>0)})).filter(p=>p.shops.length>0&&[p.name,p.en,...p.shops.map(s=>s.name)].join(" ").toLowerCase().includes(search.toLowerCase())),[products,search,marketId]);
  const subtotal=cart.reduce((sum,line)=>sum+line.shop.price*line.quantity,0);
@@ -33,7 +36,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
   event.preventDefault();setBusy(true);setError("");
   try{
    const supabase=createClient();const {data:{user},error:authError}=await supabase.auth.getUser();
-   if(authError)throw authError;if(!user){window.location.assign("/login?next=%2F");return;}
+   if(authError)throw authError;if(!user){router.push("/login?next=%2F");return;}
    if(!marketId)throw new Error("पहले अपना बाज़ार चुनें।");
    const form=new FormData(event.currentTarget);
    const {data:address,error:addressError}=await supabase.from("customer_addresses").insert({
@@ -53,7 +56,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  return <main className="min-h-screen">
   <header className="topbar"><div className="container nav-inner">
    <Link href="/" className="brand"><span className="brand-mark">ह</span><span>Haat <b>Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></span></Link>
-   <div className="market-wrap"><button className="market-pill" onClick={()=>setMarketMenu(!marketMenu)}><MapPin size={16}/><span><small>आपका बाज़ार</small><b>{market?.name??"बाज़ार चुनें"}</b></span><ChevronDown size={14}/></button>{marketMenu&&<div className="market-menu">{markets.map(m=><button key={m.id} onClick={()=>{setMarketId(m.id);setMarketMenu(false);}}>{m.name} · {m.village}</button>)}</div>}</div>
+   <div className="market-wrap"><button className="market-pill" onClick={()=>setMarketMenu(!marketMenu)}><MapPin size={16}/><span><small>आपका बाज़ार</small><b>{market?.name??"बाज़ार चुनें"}</b></span><ChevronDown size={14}/></button>{marketMenu&&<div className="market-menu">{markets.map(m=><button key={m.id} onClick={()=>{setMarketId(m.id);setCart(current=>current.filter(line=>line.shop.marketId===m.id));setMarketMenu(false);}}>{m.name} · {m.village}</button>)}</div>}</div>
    <nav className="desktop-nav"><a href="#products">सामान</a><Link href="/shop">दुकानदार</Link><Link href="/orders">मेरे ऑर्डर</Link><Link href="/login">लॉगिन</Link></nav>
    <button className="login-button" onClick={()=>{setCartOpen(true);setCheckoutDone("");}}>कार्ट ({count})</button>
   </div></header>
