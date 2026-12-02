@@ -27,5 +27,9 @@
     "eslint-config-next": "latest",
     "tailwindcss": "latest",
     "typescript": "latest"
-  }
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "npm@10.9.9"
 }
