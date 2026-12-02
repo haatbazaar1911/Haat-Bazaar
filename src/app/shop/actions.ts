@@ -38,8 +38,9 @@ export async function addCatalogueListing(formData: FormData) {
   const stock=Number(field(formData,"stock"));
   const unit=field(formData,"unit");
   if(!shopId||!productId||!unit||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0) throw new Error("कृपया सही कीमत और स्टॉक भरें।");
-  const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id").eq("shop_id",shopId).maybeSingle();
-  if(memberError||!membership) throw new Error("इस दुकान में आपका अधिकार सत्यापित नहीं हुआ।");
+  const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();
+  const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
+  if(memberError||!membership||memberShop?.status!=="approved") throw new Error("केवल स्वीकृत दुकान में ही सामान जोड़ा जा सकता है।");
   const {error}=await supabase.from("shop_listings").upsert({
     shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"
   },{onConflict:"shop_id,product_id"});
@@ -50,8 +51,9 @@ export async function addCatalogueListing(formData: FormData) {
 export async function submitNewProduct(formData: FormData) {
   const {supabase,user}=await signedInClient();
   const shopId=field(formData,"shopId");
-  const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id").eq("shop_id",shopId).maybeSingle();
-  if(memberError||!membership) throw new Error("इस दुकान में आपका अधिकार सत्यापित नहीं हुआ।");
+  const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();
+  const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
+  if(memberError||!membership||memberShop?.status!=="approved") throw new Error("केवल स्वीकृत दुकान से नया सामान भेजा जा सकता है।");
   const {error}=await supabase.from("product_submissions").insert({
     shop_id:shopId,submitted_by:user.id,name:field(formData,"name"),locale:field(formData,"locale")||"hi",
     proposed_unit:field(formData,"unit")||"kg",description:field(formData,"description")||null
