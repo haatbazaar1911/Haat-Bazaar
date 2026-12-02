@@ -144,3 +144,19 @@ export async function updateShopOrder(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/shop");
 }
+
+export async function updateShopProfile(formData:FormData){
+ const {supabase}=await signedInClient();
+ const shopId=field(formData,"shopId");
+ const {error}=await supabase.rpc("shop_update_profile",{
+  p_shop_id:shopId,
+  p_name:field(formData,"name"),
+  p_owner_name:field(formData,"ownerName"),
+  p_phone:field(formData,"phone"),
+  p_address:field(formData,"address"),
+  p_description:field(formData,"description"),
+  p_is_open:field(formData,"isOpen")==="true"
+ });
+ if(error)throw new Error(error.message);
+ revalidatePath("/shop");revalidatePath("/");
+}
