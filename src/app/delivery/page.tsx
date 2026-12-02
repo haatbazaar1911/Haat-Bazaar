@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/server";
 import {updateDelivery} from "./actions";
 export const dynamic="force-dynamic";
 export default async function DeliveryPage(){
- const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login");
+ const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login?next=%2Fdelivery");
  const {data:profile}=await supabase.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
  if(profile?.role!=="delivery_partner")redirect("/");
  const {data:deliveries,error:deliveryError}=await supabase.from("deliveries").select("id,order_id,status,delivery_snapshot,orders(id,status,subtotal,order_items(product_name_snapshot,unit_snapshot,quantity,line_total))").eq("partner_id",user.id).order("created_at",{ascending:false});
