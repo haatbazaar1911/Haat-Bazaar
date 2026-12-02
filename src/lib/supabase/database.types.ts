@@ -1088,6 +1088,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      shop_update_profile: {
+        Args: {
+          p_address: string
+          p_description: string
+          p_is_open: boolean
+          p_name: string
+          p_owner_name: string
+          p_phone: string
+          p_shop_id: string
+        }
+        Returns: undefined
+      }
       shop_update_order: {
         Args: {
           next_status: Database["public"]["Enums"]["order_status"]
