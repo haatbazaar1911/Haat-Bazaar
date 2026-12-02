@@ -1,0 +1,4 @@
+import Link from "next/link";
+export default function ShopLanding() {
+  return <main className="min-h-screen bg-[var(--cream)] p-6"><div className="mx-auto max-w-3xl"><Link href="/" className="text-sm text-[var(--green)]">← Haat Bazaar</Link><h1 className="mt-8 text-3xl font-bold">दुकानदार सहायता केंद्र</h1><p className="mt-3 text-stone-600">अपनी दुकान को Haat Bazaar पर लाने के लिए आवेदन करें। दुकान ग्राहक बाज़ार में तभी दिखाई देगी जब admin उसे मंज़ूरी देगा।</p><div className="mt-8 rounded-2xl border border-stone-200 bg-white p-6"><h2 className="text-xl font-semibold">दुकान पंजीकरण</h2><p className="mt-2 text-sm text-stone-600">यह अगला विकास चरण है: दुकान की जानकारी, बाज़ार, संपर्क विवरण और आवश्यक दस्तावेज़ के साथ आवेदन।</p></div></div></main>;
+}

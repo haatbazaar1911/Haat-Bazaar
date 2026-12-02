@@ -1,0 +1,11 @@
+{
+  "name": "Haat Bazaar",
+  "short_name": "Haat Bazaar",
+  "description": "Apne Bazaar Se, Apne Ghar Tak",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ed",
+  "theme_color": "#174c38",
+  "lang": "hi",
+  "icons": []
+}
