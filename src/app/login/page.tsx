@@ -66,7 +66,9 @@ export default function LoginPage() {
         { onConflict: "id" },
       );
       if (profileError) throw profileError;
-      window.location.assign("/");
+      const requested = new URLSearchParams(window.location.search).get("next");
+      const destination = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/";
+      window.location.assign(destination);
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP सत्यापित नहीं हो सका।");
     } finally {
