@@ -972,6 +972,17 @@ export type Database = {
         Args: { p_district: string; p_name: string; p_village: string }
         Returns: string
       }
+      admin_list_shops: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          owner_name: string
+          phone: string
+          status: Database["public"]["Enums"]["shop_status"]
+        }[]
+      }
       admin_review_product_submission: {
         Args: {
           decision: Database["public"]["Enums"]["submission_status"]
