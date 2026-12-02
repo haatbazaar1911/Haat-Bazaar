@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { reviewProductSubmission,reviewShop,createMarket,createCatalogueProduct,setProfileRole,assignDelivery } from "./actions";
 export const dynamic="force-dynamic";
 export default async function AdminLanding(){
- const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user)redirect("/login");if(user.app_metadata?.role!=="admin")redirect("/");
+ const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user)redirect("/login?next=%2Fadmin");if(user.app_metadata?.role!=="admin")redirect("/");
  const [{data:shops},{data:submissions},{data:markets},{data:products},{data:profiles},{data:orders}]=await Promise.all([
   supabase.from("shops").select("id,name,owner_name,phone,status,created_at").order("created_at",{ascending:false}).limit(100),
   supabase.from("product_submissions").select("id,name,locale,proposed_unit,status,created_at,shops(name)").eq("status","pending").order("created_at",{ascending:true}),
