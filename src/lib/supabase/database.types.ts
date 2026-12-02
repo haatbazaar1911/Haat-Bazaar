@@ -313,6 +313,7 @@ export type Database = {
           created_at: string
           delivered_at: string | null
           delivery_note: string | null
+          delivery_snapshot: NonNullable<Json>
           id: string
           order_id: string
           partner_id: string | null
@@ -326,6 +327,7 @@ export type Database = {
           created_at?: string
           delivered_at?: string | null
           delivery_note?: string | null
+          delivery_snapshot?: NonNullable<Json>
           id?: string
           order_id: string
           partner_id?: string | null
@@ -338,6 +340,7 @@ export type Database = {
           created_at?: string
           delivered_at?: string | null
           delivery_note?: string | null
+          delivery_snapshot?: NonNullable<Json>
           id?: string
           order_id?: string
           partner_id?: string | null
@@ -944,6 +947,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_assign_delivery: {
+        Args: { p_order_id: string; p_partner_id: string }
+        Returns: string
+      }
       admin_review_product_submission: {
         Args: {
           decision: Database["public"]["Enums"]["submission_status"]
@@ -959,6 +966,16 @@ export type Database = {
           target_shop: string
         }
         Returns: undefined
+      }
+      create_customer_checkout: {
+        Args: {
+          p_address_id: string
+          p_customer_note?: string
+          p_items: Json
+          p_locale?: string
+          p_market_id: string
+        }
+        Returns: string
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_assigned_delivery_partner: {
