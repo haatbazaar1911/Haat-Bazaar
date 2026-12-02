@@ -2,12 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Step = "details" | "otp";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -68,7 +70,7 @@ export default function LoginPage() {
       if (profileError) throw profileError;
       const requested = new URLSearchParams(window.location.search).get("next");
       const destination = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/";
-      window.location.assign(destination);
+      router.replace(destination);
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP सत्यापित नहीं हो सका।");
     } finally {
