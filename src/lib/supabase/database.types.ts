@@ -1009,6 +1009,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_listing_status: {
+        Args: {
+          p_listing_id: string
+          p_status: Database["public"]["Enums"]["listing_status"]
+        }
+        Returns: undefined
+      }
+      admin_set_market_active: {
+        Args: { p_is_active: boolean; p_market_id: string }
+        Returns: undefined
+      }
       admin_set_profile_role: {
         Args: { p_role: string; p_user_id: string }
         Returns: undefined
