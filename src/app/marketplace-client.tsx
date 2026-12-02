@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Market={id:string;name:string;district:string;village:string};
 type ShopOption={id:string;listingId:string;name:string;price:number;unit:string;available:boolean;stock:number;marketId:string};
-type Product={id:string;name:string;en:string;unit:string;shops:ShopOption[]};
+type Product={id:string;name:string;en:string;unit:string;category:string;shops:ShopOption[]};
 type CartLine={product:Product;shop:ShopOption;quantity:number};
 const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्याज|onion/i.test(name)?"🧅":/टमाटर|tomato/i.test(name)?"🍅":/चावल|rice/i.test(name)?"🍚":/दूध|milk/i.test(name)?"🥛":/केला|banana/i.test(name)?"🍌":/आटा|flour/i.test(name)?"🌾":"🛒";
 
@@ -17,6 +17,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  const hydrated=useRef(false);
  const [marketId,setMarketId]=useState(markets[0]?.id??"");
  const [search,setSearch]=useState("");
+ const [category,setCategory]=useState("सभी");
  const [selected,setSelected]=useState<Product|null>(null);
  const [cart,setCart]=useState<CartLine[]>([]);
  const [cartOpen,setCartOpen]=useState(false);
@@ -27,7 +28,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  useEffect(()=>{let savedCart:CartLine[]=[];try{const saved=window.localStorage.getItem("haat-bazaar-cart");if(saved)savedCart=JSON.parse(saved) as CartLine[];}catch{}requestAnimationFrame(()=>{if(savedCart.length){setCart(savedCart);if(savedCart[0]?.shop.marketId)setMarketId(savedCart[0].shop.marketId);}hydrated.current=true;});},[]);
  useEffect(()=>{if(hydrated.current){try{window.localStorage.setItem("haat-bazaar-cart",JSON.stringify(cart));}catch{}}},[cart]);
  const market=markets.find(m=>m.id===marketId);
- const visibleProducts=useMemo(()=>products.map(p=>({...p,shops:p.shops.filter(s=>s.marketId===marketId&&s.available&&s.stock>0)})).filter(p=>p.shops.length>0&&[p.name,p.en,...p.shops.map(s=>s.name)].join(" ").toLowerCase().includes(search.toLowerCase())),[products,search,marketId]);
+ const visibleProducts=useMemo(()=>products.map(p=>({...p,shops:p.shops.filter(s=>s.marketId===marketId&&s.available&&s.stock>0)})).filter(p=>p.shops.length>0&&(category==="सभी"||p.category===category)&&[p.name,p.en,...p.shops.map(s=>s.name)].join(" ").toLowerCase().includes(search.toLowerCase())),[products,search,marketId,category]);
  const subtotal=cart.reduce((sum,line)=>sum+line.shop.price*line.quantity,0);
  const count=cart.reduce((sum,line)=>sum+line.quantity,0);
  function add(product:Product,shop:ShopOption){setCart(current=>{const found=current.find(x=>x.shop.listingId===shop.listingId);return found?current.map(x=>x.shop.listingId===shop.listingId?{...x,quantity:x.quantity+1}:x):[...current,{product,shop,quantity:1}];});setSelected(null);}
@@ -67,7 +68,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
   </section>
   <section id="products" className="container section"><div className="section-heading"><div><span className="eyebrow">अपने बाज़ार में उपलब्ध</span><h2>लोकप्रिय सामान</h2><p className="muted">{market?market.village+", "+market.district:"अपना बाज़ार चुनें"} · एक सामान, कई दुकानें</p></div><span className="muted">{visibleProducts.length} सामान</span></div>
    {!markets.length&&<p className="empty-state">अभी कोई बाज़ार सक्रिय नहीं है। Admin पहले बाज़ार जोड़ेगा।</p>}
-   <div className="product-grid">{visibleProducts.map(p=><article className="product-card" key={p.id}><div className="product-visual"><span>{emojiFor(p.name)}</span><small>{p.shops.length} दुकानें</small></div><div className="product-info"><h3>{p.name}</h3><p>{p.en} · {p.unit}</p><div className="price-row"><strong>₹{Math.min(...p.shops.map(s=>s.price))}<small> से शुरू</small></strong><button onClick={()=>setSelected(p)}>दुकानें देखें</button></div></div></article>)}</div>
+   <div className="category-grid">{["सभी",...Array.from(new Set(products.map(p=>p.category)))].map(cat=><button key={cat} className={"category-card "+(category===cat?"category-active":"")} onClick={()=>setCategory(cat)}><b>{cat}</b></button>)}</div><div className="product-grid">{visibleProducts.map(p=><article className="product-card" key={p.id}><div className="product-visual"><span>{emojiFor(p.name)}</span><small>{p.shops.length} दुकानें</small></div><div className="product-info"><h3>{p.name}</h3><p>{p.en} · {p.unit}</p><div className="price-row"><strong>₹{Math.min(...p.shops.map(s=>s.price))}<small> से शुरू</small></strong><button onClick={()=>setSelected(p)}>दुकानें देखें</button></div></div></article>)}</div>
    {markets.length>0&&visibleProducts.length===0&&<p className="empty-state">इस बाज़ार में अभी सामान सूचीबद्ध नहीं है। कृपया बाद में देखें।</p>}
   </section>
   <section className="container service-strip"><div><ShoppingBasket/><span><b>एक आसान ऑर्डर</b><small>कई दुकानों से सामान चुनें</small></span></div><div><Store/><span><b>अपने स्थानीय दुकानदार</b><small>अपने बाज़ार की दुकानें</small></span></div><div><Truck/><span><b>घर तक डिलीवरी</b><small>शुरुआत में COD सुविधा</small></span></div></section>
