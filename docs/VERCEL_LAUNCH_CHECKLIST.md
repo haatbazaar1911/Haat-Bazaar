@@ -1,33 +1,35 @@
 # Haat Bazaar — Pilot launch checklist
 
-This repository is developed on `feature/pilot-foundation`. Do not deploy it to production until the checklist below is complete and the pilot owner approves release.
+Development happens on `feature/pilot-foundation`. Do not deploy to production until the checklist is complete and the pilot owner approves release.
 
 ## Runtime configuration
 
 Set these Vercel environment variables for Preview and Production only when ready to deploy:
 
-- `NEXT_PUBLIC_SUPABASE_URL`: the Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_URL`: the intended Supabase project URL.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the Supabase publishable key.
 
 Never add a Supabase service-role or secret key to a `NEXT_PUBLIC_*` variable or commit secrets to Git.
 
 ## Email OTP sign-in
 
-The app asks a new user for their name and email, sends an email OTP, verifies it, and creates/updates their profile. The first verified login creates the Supabase Auth user. The app stores the entered name in `public.profiles.full_name`.
+The app asks every user for their name and email. Supabase sends an email OTP; after verification the app creates or updates `public.profiles.full_name`. The first verified email sign-in creates the Auth account. Returning users can use the same email and OTP flow.
 
 In Supabase Dashboard:
 
 1. Open Authentication → Providers → Email and enable email sign-in.
-2. Open Authentication → Email Templates and configure the Magic Link template to send a code rather than a link. Use subject: `Your Haat Bazaar verification code`; body: `Your Haat Bazaar verification code is {{ .Token }}`.
+2. Open Authentication → Email Templates → Magic Link. To send a numeric OTP rather than a magic link, the template body must use `{{ .Token }}` (not `{{ .ConfirmationURL }}`). Suggested subject: `Your Haat Bazaar verification code`; suggested body: `Your Haat Bazaar verification code is {{ .Token }}`.
 3. Configure a production SMTP provider under Authentication → SMTP Settings. Use a verified sender/domain and test delivery, spam placement, and rate limits.
-4. Under Authentication → URL Configuration, set the production Site URL and allow the exact local and production callback/redirect URLs used by the app.
-5. Test new-account creation, returning-user login, wrong/expired OTP, resend, and a name with Hindi characters.
+4. Under Authentication → URL Configuration, set the production Site URL and allow the exact production domain. Add localhost only for local development.
+5. Test new-account creation, returning-user login, wrong/expired OTP, rate limiting, and names containing Hindi characters.
 
-The development Supabase project may use its built-in email service for limited testing; production email delivery should use configured SMTP. Order-status email notifications are a separate integration and must not be represented as active until an email provider/notification worker is configured and tested.
+The built-in Supabase email sender is suitable only for limited development/testing. Production OTP delivery needs a verified SMTP provider. Supabase documents that `{{ .Token }}` sends an OTP, while `{{ .ConfirmationURL }}` sends a link: https://supabase.com/docs/guides/auth/auth-email-templates.
+
+Order-status email notifications are not yet connected to a transactional email provider. In-app order notifications are implemented; email delivery will be enabled after the provider and credentials are chosen and configured. Do not represent order email as active before an end-to-end delivery test.
 
 ## First administrator
 
-The first admin must be granted through the Supabase SQL Editor after that person has signed in once with email OTP and their profile exists. Replace the email below with the approved admin email:
+The first admin must sign in once with email OTP so their profile exists. Then run this SQL in the intended Supabase project's SQL Editor, replacing the email with the approved admin email:
 
 ```sql
 update auth.users
@@ -39,34 +41,54 @@ set role = 'admin', updated_at = now()
 where id = (select id from auth.users where lower(email) = lower('ADMIN_EMAIL_HERE'));
 ```
 
-Then sign out and sign in again so the new role is present in the refreshed JWT. Do not grant admin to an unverified account.
+Then sign out and sign in again so the role is present in the refreshed JWT. Never grant admin to an unverified account.
 
 ## Initial marketplace setup
 
 1. Sign in as the first admin and open `/admin`.
 2. Create the first real market (market name, district, village).
-3. Add the approved master catalogue products. The catalogue is intentionally not prefilled with fake local shop inventory.
-4. Invite shopkeepers to sign in and submit their shop applications at `/shop`.
-5. Review and approve each shop. Suspended/rejected shops must not appear in customer search.
-6. Approved shopkeepers add catalogue listings with their own price, unit, and stock. New products submitted by shops stay hidden until admin approval.
+3. Add the approved master catalogue products. No fake local shop inventory is preloaded.
+4. Ask shopkeepers to sign in and submit their shop applications at `/shop`.
+5. Review and approve each shop. Pending, rejected and suspended shops must not appear in customer search.
+6. Approved shopkeepers add catalogue listings with their own price, unit and stock. New products submitted by shops remain hidden until admin approval.
 7. Assign delivery-partner roles to verified users from the admin page before assigning deliveries.
+8. Confirm that the shopkeepers, delivery partners and first admin have correct role assignments.
+
+## Pilot workflows
+
+- Customer: browse a market without signing in, choose a shop for each catalogue product, build a multi-shop cart, sign in with email OTP, provide delivery details, place COD checkout and track the consolidated checkout plus shop-specific orders.
+- Shopkeeper: apply for a shop, wait for approval, list catalogue products, submit new catalogue items for review, accept/reject orders and mark orders packed.
+- Admin: create markets/categories/master products, approve/reject/suspend shops, review product submissions, assign delivery-partner roles and assign packed orders.
+- Delivery partner: view only assigned deliveries and the delivery snapshot needed to complete them; progress assigned → picked up → out for delivery → delivered.
+
+The delivery charge is ₹25 once per customer checkout, even if the checkout contains several shop orders. Checkout pricing, stock checks and order splitting run in a transactional database function.
+
+## PWA and security
+
+- The app includes a web manifest, SVG app icon, install metadata and a service worker.
+- The service worker caches only the offline fallback and static assets; it does not cache authenticated pages, checkout data or API responses.
+- Next.js sends baseline security headers. Recheck them against the final production domain and any third-party integrations.
+- All public-schema tables must retain RLS. Admin role authorization uses trusted `app_metadata`, not user-editable user metadata.
+- User profile role fields are not writable by normal users; only protected admin/shop workflows may change roles.
+- Keep Supabase service-role/secret keys out of browser code and Git.
 
 ## Before production release
 
 - Confirm the selected Supabase project is the intended production project, not the development project used during build.
-- Apply the checked-in SQL migrations to the production project and verify RLS/security advisors.
-- Configure production SMTP and complete OTP tests.
-- Set Vercel environment variables and domain/auth redirect URLs.
+- Apply every checked-in SQL migration to the production project in order; verify migration history, RLS and security/performance advisors.
+- Configure production SMTP and complete email OTP tests.
+- Set Vercel environment variables, production domain and Supabase auth redirect URLs.
 - Complete an end-to-end test: customer OTP → browse → multi-shop cart → COD checkout → vendor accept/reject/pack → admin assign delivery → partner pickup/out-for-delivery/delivered → customer order tracking.
 - Verify the ₹25 delivery charge is applied once per checkout, including multi-shop checkouts.
 - Verify vendors cannot read customer phone/address and delivery partners only see assigned delivery details.
 - Confirm backup/restore, support contact, privacy policy, terms, cancellation/refund rules, COD settlement and delivery-partner payment rules.
-- Review accessibility, mobile browser behavior, performance, error handling, and production logs.
+- Review accessibility, mobile browser behavior, performance, error handling, rate limits and production logs.
 - Only merge to `main` and deploy after explicit pilot-owner approval.
 
-## Current known launch dependencies
+## Current launch dependencies
 
-- Production SMTP and order-status email notification delivery are not configured.
+- Production SMTP is not configured; numeric OTP sending depends on the Auth email template using `{{ .Token }}`.
+- Order-status email notifications need a selected provider and integration; in-app notifications are implemented.
 - The first admin identity must be granted once through the SQL Editor.
-- Real launch markets, master catalogue products, shops, delivery partners, and stock must be entered/approved by the admin.
-- COD settlement, vendor commission, delivery-partner payout, cancellation/refund policy, and serviceability/minimum-order rules still require business decisions.
+- Real launch markets, master catalogue products, shops, delivery partners and stock must be entered/approved by the admin.
+- COD settlement, vendor commission, delivery-partner payout, cancellation/refund policy and serviceability/minimum-order rules still require business decisions.
