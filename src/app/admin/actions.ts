@@ -22,7 +22,7 @@ export async function reviewShop(formData: FormData) {
   const { error } = await supabase.rpc("admin_review_shop", {
     target_shop: shopId,
     decision: decision as "approved" | "rejected" | "suspended" | "pending",
-    review_note: null,
+    review_note: undefined,
   });
   if (error) throw new Error(error.message);
   revalidatePath("/admin");
@@ -38,7 +38,7 @@ export async function reviewProductSubmission(formData: FormData) {
   const { error } = await supabase.rpc("admin_review_product_submission", {
     target_submission: submissionId,
     decision: decision as "approved" | "rejected",
-    review_note: null,
+    review_note: undefined,
   });
   if (error) throw new Error(error.message);
   revalidatePath("/admin");
