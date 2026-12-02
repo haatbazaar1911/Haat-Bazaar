@@ -2,6 +2,14 @@
 
 Development happens on `feature/pilot-foundation`. Do not deploy to production until the checklist is complete and the pilot owner approves release.
 
+## Deployment controls and release policy
+
+- `vercel.json` sets `git.deploymentEnabled` to `false`, disabling automatic Vercel Git deployments for every branch. Ordinary Git pushes must not create Vercel Preview or Production deployments.
+- Development and validation continue on feature branches. Keep `main` as the approved release branch.
+- The `.github/workflows/release-production.yml` workflow is manual-only (`workflow_dispatch`), requires the production confirmation input, and refuses to deploy unless it is run from `main`.
+- Before enabling the release workflow, add these GitHub Actions secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. Protect the GitHub `production` environment with required reviewers.
+- A production release is performed only after the pilot owner approves the release contents and explicitly confirms the production run. Never enable automatic deployment triggers.
+
 ## Runtime configuration
 
 Set these Vercel environment variables for Preview and Production only when ready to deploy:
