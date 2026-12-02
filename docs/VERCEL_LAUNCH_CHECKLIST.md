@@ -161,3 +161,18 @@ The uploaded 105-second shopkeeper screen recording was inspected frame-by-frame
 - Added a supporting index for delivery-coverage verifier lookups.
 
 Verified development catalogue after reconciliation: 98 active products, 32 active categories, 196 English/Hindi translations. This is the complete set of clearly legible distinct products identified in the recording plus the existing broader catalogue; unclear or partially obscured entries should not be treated as verified exact transcription. No prices or stock were invented.
+
+## Production-readiness verification — 2026-12-02
+
+The following snapshot was checked directly against the development Supabase project and GitHub feature branch. It is a readiness baseline, not a production sign-off:
+
+- Development catalogue: 98 active products, 32 active categories and 196 translations.
+- Initial locality: Rampur Bazaar, Rampur, Saran, Bihar. The market is intentionally inactive until locality readiness is verified.
+- Shri Ram General Store exists in that market with status `pending` and `is_open=false`.
+- 96 shop listing rows are prepared, and all 96 are `out_of_stock` / unavailable. No price or stock values have been fabricated. They must remain unavailable until the real owner is verified and actual prices, units and stock are entered.
+- Development Supabase currently has zero Auth users and zero profiles. The first admin and shop owner therefore still need verified OTP sign-in and role/membership setup.
+- All 20 public tables have RLS enabled. Supabase Security Advisor and Health Advisor returned no lints. Performance Advisor reports informational unused-index notices and warnings about overlapping permissive policies on `markets` and `shop_listings`; these require a careful policy review, not blind removal.
+- The current feature-branch HEAD had no GitHub Actions run or commit status at the time of this check. A fresh CI result is required before release-candidate sign-off.
+- Production Supabase, production SMTP, production auth URLs, Vercel project/environment variables and production domain are not configured. No Vercel deployment has been made.
+
+Do not open Rampur Bazaar or approve Shri Ram General Store solely to make the catalogue visible. First verify delivery coverage, verify the owner, enter actual listing prices/units/stock, then complete the locality readiness workflow. The development project must not be substituted for the production Supabase project.
