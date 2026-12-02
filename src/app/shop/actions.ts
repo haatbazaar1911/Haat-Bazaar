@@ -42,7 +42,7 @@ export async function addCatalogueListing(formData: FormData) {
   const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
   if(memberError||!membership||memberShop?.status!=="approved") throw new Error("केवल स्वीकृत दुकान में ही सामान जोड़ा जा सकता है।");
   const {error}=await supabase.from("shop_listings").upsert({
-    shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"
+    shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active" as const:"out_of_stock" as const
   },{onConflict:"shop_id,product_id"});
   if(error) throw new Error(error.message);
   revalidatePath("/shop");
@@ -62,7 +62,7 @@ export async function addCatalogueListings(formData:FormData){
   const unit=field(formData,`unit_${productId}`)||"kg";
   const stock=Number(field(formData,`stock_${productId}`));
   if(!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0||!unit)throw new Error("चुने गए हर सामान की सही कीमत और स्टॉक भरें।");
-  return {shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"};
+  return {shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active" as const:"out_of_stock" as const};
  });
  const {error}=await supabase.from("shop_listings").upsert(rows,{onConflict:"shop_id,product_id"});
  if(error)throw new Error(error.message);
@@ -86,7 +86,7 @@ export async function importCatalogueCsv(formData:FormData){
  const headers=parseCsvLine(lines[0]).map(h=>h.toLowerCase());
  const index=(key:string)=>headers.indexOf(key);
  for(const key of ["product_id","price","unit","stock"])if(index(key)<0)throw new Error(`CSV में ${key} column होना चाहिए।`);
- const rows=lines.slice(1).map((line,i)=>{const cols=parseCsvLine(line);const productId=cols[index("product_id")]??"";const price=Number(cols[index("price")]);const unit=cols[index("unit")]??"";const stock=Number(cols[index("stock")]);if(!productId||!unit||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0)throw new Error(`CSV row ${i+2} में product_id, price, unit या stock गलत है।`);return {shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"};});
+ const rows=lines.slice(1).map((line,i)=>{const cols=parseCsvLine(line);const productId=cols[index("product_id")]??"";const price=Number(cols[index("price")]);const unit=cols[index("unit")]??"";const stock=Number(cols[index("stock")]);if(!productId||!unit||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0)throw new Error(`CSV row ${i+2} में product_id, price, unit या stock गलत है।`);return {shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,is_available:stock>0,status:stock>0?"active" as const:"out_of_stock" as const};});
  const ids=rows.map(r=>r.product_id);
  if(new Set(ids).size!==ids.length)throw new Error("CSV में एक product_id दो बार नहीं आ सकता।");
  const {data:validProducts,error:productError}=await supabase.from("catalogue_products").select("id").in("id",ids).eq("is_active",true);
@@ -113,7 +113,7 @@ export async function updateShopListing(formData:FormData){
  }else if(mode==="stock"){
   const stock=Number(field(formData,"stock"));
   if(!Number.isFinite(stock)||stock<0)throw new Error("स्टॉक शून्य या उससे अधिक होना चाहिए।");
-  const {error}=await supabase.from("shop_listings").update({stock_quantity:stock,is_available:stock>0,status:stock>0?"active":"out_of_stock"}).eq("id",listingId).eq("shop_id",shopId);
+  const {error}=await supabase.from("shop_listings").update({stock_quantity:stock,is_available:stock>0,status:stock>0?"active" as const:"out_of_stock" as const}).eq("id",listingId).eq("shop_id",shopId);
   if(error)throw new Error(error.message);
  }else{
   throw new Error("अमान्य listing कार्रवाई।");
