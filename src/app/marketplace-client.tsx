@@ -54,7 +54,7 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
   <header className="topbar"><div className="container nav-inner">
    <Link href="/" className="brand"><span className="brand-mark">ह</span><span>Haat <b>Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></span></Link>
    <div className="market-wrap"><button className="market-pill" onClick={()=>setMarketMenu(!marketMenu)}><MapPin size={16}/><span><small>आपका बाज़ार</small><b>{market?.name??"बाज़ार चुनें"}</b></span><ChevronDown size={14}/></button>{marketMenu&&<div className="market-menu">{markets.map(m=><button key={m.id} onClick={()=>{setMarketId(m.id);setMarketMenu(false);}}>{m.name} · {m.village}</button>)}</div>}</div>
-   <nav className="desktop-nav"><a href="#products">सामान</a><Link href="/shop">दुकानदार</Link><Link href="/login">लॉगिन</Link></nav>
+   <nav className="desktop-nav"><a href="#products">सामान</a><Link href="/shop">दुकानदार</Link><Link href="/orders">मेरे ऑर्डर</Link><Link href="/login">लॉगिन</Link></nav>
    <button className="login-button" onClick={()=>{setCartOpen(true);setCheckoutDone("");}}>कार्ट ({count})</button>
   </div></header>
   <section className="hero container"><div className="hero-copy"><span className="eyebrow">आपके अपने बाज़ार से</span><h1>आपके गाँव का बाज़ार,<br/><em>अब आपके घर तक।</em></h1><p>अपने आसपास की दुकानों से रोज़मर्रा का सामान चुनें। कीमत की तुलना करें और अपनी पसंद की दुकान से मँगाएँ।</p>
