@@ -149,3 +149,15 @@ Current operational blockers:
 - Product image upload/storage and exact one-to-one reconciliation of every item shown in the uploaded screen recording remain release-candidate checks.
 
 No changes have been merged to `main`; no Vercel deployment has been made.
+
+
+## Screen-recording catalogue reconciliation — 2026-12-02
+
+The uploaded 105-second shopkeeper screen recording was inspected frame-by-frame. The visible quick-add catalogue includes staples, vegetables, fruit, dairy, snacks/sweets, beverages, personal care, cleaning, household, stationery and puja products. The development catalogue was reconciled with items legible in the recording:
+
+- Added Lemon / नींबू as a distinct product.
+- Added Parle-G Biscuits / पारले-जी बिस्कुट as a distinct product, with search aliases.
+- Added coriander-leaves search aliases to the existing Coriander product.
+- Added a supporting index for delivery-coverage verifier lookups.
+
+Verified development catalogue after reconciliation: 98 active products, 32 active categories, 196 English/Hindi translations. This is the complete set of clearly legible distinct products identified in the recording plus the existing broader catalogue; unclear or partially obscured entries should not be treated as verified exact transcription. No prices or stock were invented.
