@@ -100,3 +100,24 @@ The delivery charge is ₹25 once per customer checkout, even if the checkout co
 - The first admin identity must be granted once through the SQL Editor.
 - Real launch markets, master catalogue products, shops, delivery partners and stock must be entered/approved by the admin.
 - COD settlement, vendor commission, delivery-partner payout, cancellation/refund policy and serviceability/minimum-order rules still require business decisions.
+
+
+## Progressive Saran district locality release
+
+Release 1 uses one district-wide marketplace with locality-by-locality activation.
+
+A locality must remain closed until all of the following are true:
+
+- Delivery coverage has been physically/operationally verified and an admin records the coverage notes in the locality's delivery-readiness record.
+- At least one shop in the locality is approved and open.
+- At least one listing in that shop is active, available, and has stock greater than zero.
+- The admin explicitly opens the locality after reviewing the readiness evidence.
+
+The database enforces the verified-coverage and shop/listing prerequisites when a locality is opened. New markets default to closed. Removing delivery verification closes the locality again. Customers only receive active markets through the marketplace query.
+
+For each additional locality, repeat the same readiness process. Do not activate the entire district as one switch.
+
+Current development status at the time this section was added:
+- Rampur Bazaar exists but is closed pending delivery verification and a real approved/open shop with live stock.
+- Shri Ram General Store has catalogue listings prepared, but its owner is not yet verified and its listings remain unavailable until actual prices and stock are entered.
+- Production Supabase, email OTP delivery, domain, and Vercel are not configured.
