@@ -27,7 +27,7 @@ export default async function AdminLanding(){
  const prescriptionOrders=await Promise.all((prescriptions??[]).map(async(order:any)=>({...order,prescriptionUrl:order.prescription_path?(await supabase.storage.from("medical-prescriptions").createSignedUrl(order.prescription_path,3600)).data?.signedUrl??null:null})));
  const partners=(profiles??[]).filter(p=>p.role==="delivery_partner");
  const coverageByMarket=new Map((coverageRows??[]).map(row=>[row.market_id,row]));
- return <main className="min-h-screen bg-[#f5f3ec] p-5 sm:p-8"><div className="mx-auto max-w-6xl"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link>
+ return <main className="admin-portal min-h-screen bg-[#f5f3ec] p-5 sm:p-8"><div className="mx-auto max-w-6xl"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link>
  <header className="mt-8"><p className="text-xs font-bold uppercase tracking-widest text-[#a66b36]">Marketplace control</p><h1 className="mt-2 text-3xl font-bold text-[#183b2e]">Super Admin</h1><p className="mt-2 text-stone-600">बाज़ार, catalogue, दुकानें, users और orders का संचालन।</p></header>
  <section className="mt-8 grid gap-4 sm:grid-cols-4">{[{label:"दुकानें",count:shops?.length??0},{label:"नए उत्पाद लंबित",count:submissions?.length??0},{label:"बाज़ार",count:markets?.length??0},{label:"Orders",count:orders?.length??0}].map(x=><div key={x.label} className="rounded-2xl border bg-white p-5"><p className="text-sm text-stone-500">{x.label}</p><p className="mt-2 text-3xl font-bold text-[#174c38]">{x.count}</p></div>)}</section>
  <section className="mt-8 grid gap-5 lg:grid-cols-2">
