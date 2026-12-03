@@ -12,7 +12,7 @@ export default async function HomePage() {
     ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
     supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").is("parent_id",null).eq("is_active",true).order("sort_order"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").eq("is_open",true).order("name"),
+    (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available,image_path").eq("is_medical_shop",true).eq("status","approved").eq("is_open",true).order("name"),
   ]);
 
   const mapped = (rows ?? []).map((product) => {
@@ -63,6 +63,6 @@ export default async function HomePage() {
   if (medicalError) console.error("Medical directory query failed:", medicalError.message);
   const mappedCategories=(categories??[]).map(category=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map(t=>[t.locale,t.name])) as Record<string,string>}));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));
+  const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available,imageUrl:shop.image_path?supabase.storage.from("marketplace-images").getPublicUrl(shop.image_path).data.publicUrl:null}));
   return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} />;
 }
