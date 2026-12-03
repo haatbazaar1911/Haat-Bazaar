@@ -19,9 +19,9 @@ export default function PwaRegister() {
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     setIos(isIos && !standalone);
+    let timer: number | undefined;
     if (!standalone && !sessionStorage.getItem("haat-install-dismissed")) {
-      const timer = window.setTimeout(() => setShow(true), 1800);
-      return () => window.clearTimeout(timer);
+      timer = window.setTimeout(() => setShow(true), 1800);
     }
     const onPrompt = (event: Event) => {
       event.preventDefault();
@@ -32,6 +32,7 @@ export default function PwaRegister() {
     const onInstalled = () => { setShow(false); setInstallEvent(null); };
     window.addEventListener("appinstalled", onInstalled);
     return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
     };
