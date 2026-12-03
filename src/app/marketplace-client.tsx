@@ -12,11 +12,12 @@ type Market={id:string;name:string;district:string;village:string;market_transla
 type ShopOption={id:string;listingId:string;name:string;price:number;unit:string;available:boolean;marketId:string;imageUrl?:string|null;productImageUrl?:string|null};
 type Product={id:string;categoryId:string;name:string;en:string;bho?:string;unit:string;category:string;categoryEn?:string;categoryBho?:string;searchTerms:string[];shops:ShopOption[]};
 type CartLine={product:Product;shop:ShopOption;quantity:number};
+type SavedAddress={id:string;label:string;recipient_name:string;phone:string;district:string;village:string;market_id:string|null;address_line:string;landmark:string|null;is_default:boolean};
 const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्याज|onion/i.test(name)?"🧅":/टमाटर|tomato/i.test(name)?"🍅":/चावल|rice/i.test(name)?"🍚":/दूध|milk/i.test(name)?"🥛":/केला|banana/i.test(name)?"🍌":/आटा|flour/i.test(name)?"🌾":"🛒";
 
 type Category={id:string;icon:string;names:Record<string,string>};
 type MedicalShop={id:string;name:string;phone:string|null;address:string|null;village:string;marketId:string;doctorVisit:boolean};
-export default function MarketplaceClient({markets,products,categories,medicalShops}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[]}) {
+export default function MarketplaceClient({markets,products,categories,medicalShops,savedAddresses}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[];savedAddresses:SavedAddress[]}) {
  const router=useRouter();
  const hydrated=useRef(false);
  const [marketId,setMarketId]=useState(markets.find(m=>m.village.toLocaleLowerCase()==="rampur")?.id??markets[0]?.id??"");
@@ -55,14 +56,22 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
    if(authError)throw authError;if(!user){router.push("/login?next=%2F");return;}
    if(!marketId)throw new Error(text("पहले अपना बाज़ार चुनें।","Choose your market first.","पहिले आपन बाजार चुनीं।"));
    const form=new FormData(event.currentTarget);
-   const {data:address,error:addressError}=await supabase.from("customer_addresses").insert({
-    customer_id:user.id,label:"Home",recipient_name:String(form.get("recipient_name")??"").trim(),phone:String(form.get("phone")??"").trim(),
-    district:String(form.get("district")??"").trim(),village:String(form.get("village")??"").trim(),market_id:marketId,
-    address_line:String(form.get("address_line")??"").trim(),landmark:String(form.get("landmark")??"").trim()||null
-   }).select("id").single();
-   if(addressError)throw addressError;
+   const useNewAddress=savedAddresses.length===0||form.get("use_new_address")==="true";
+   let addressId=String(form.get("saved_address_id")??"");
+   if(useNewAddress){
+    const recipient_name=String(form.get("recipient_name")??"").trim(),phone=String(form.get("phone")??"").trim();
+    const district=String(form.get("district")??"").trim(),village=String(form.get("village")??"").trim(),address_line=String(form.get("address_line")??"").trim();
+    if(recipient_name.length<2||phone.replace(/\\D/g,"").length<10||!district||!village||address_line.length<5)throw new Error(text("कृपया पूरा delivery address भरें।","Please complete the delivery address.","कृपया पूरा delivery address भरीं।"));
+    const {data:address,error:addressError}=await supabase.from("customer_addresses").insert({
+     customer_id:user.id,label:String(form.get("address_label")??"Home").trim()||"Home",recipient_name,phone,district,village,market_id:marketId,
+     address_line,landmark:String(form.get("landmark")??"").trim()||null
+    }).select("id").single();
+    if(addressError)throw addressError;
+    addressId=address.id;
+   }
+   if(!addressId)throw new Error(text("डिलीवरी पता चुनें।","Choose a delivery address.","डिलीवरी पता चुनीं।"));
    const {data:checkoutId,error:checkoutError}=await supabase.rpc("create_customer_checkout",{
-    p_market_id:marketId,p_address_id:address.id,p_items:cart.map(line=>({listing_id:line.shop.listingId,quantity:line.quantity,expected_price:line.shop.price})),p_customer_note:undefined,p_locale:"hi"
+    p_market_id:marketId,p_address_id:addressId,p_items:cart.map(line=>({listing_id:line.shop.listingId,quantity:line.quantity,expected_price:line.shop.price})),p_customer_note:undefined,p_locale:locale
    });
    if(checkoutError)throw checkoutError;
    setCheckoutDone(checkoutId);setCart([]);
@@ -99,7 +108,16 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
    {checkoutDone?<div className="success-message"><b>{text("ऑर्डर दर्ज हुआ!","Order placed!","ऑर्डर दर्ज हो गइल!")}</b><p>{text("आपका ऑर्डर सफलतापूर्वक दर्ज हो गया है। भुगतान डिलीवरी पर नकद होगा।","Your order was placed successfully. Pay cash on delivery.","रउरा ऑर्डर सफलतापूर्वक दर्ज भइल। डिलीवरी पर नकद भुगतान करीं।")}</p><small>Checkout ID: {checkoutDone}</small><p><Link href="/orders" className="text-button">{text("मेरे ऑर्डर देखें","View my orders","हमार ऑर्डर देखीं")}</Link></p></div>:cart.length===0?<p className="muted">{text("आपका कार्ट अभी खाली है। सामान चुनने के लिए दुकानें देखें।","Your cart is empty. Browse shops to add products.","रउरा कार्ट खाली बा। सामान जोड़े खातिर दुकान देखीं।")}</p>:<>
     {cart.map((line,i)=><div className="cart-line" key={line.shop.listingId}><div><b>{line.product.name} · {line.shop.name}</b><small>₹{line.shop.price}/{line.shop.unit}</small></div><div className="quantity"><button onClick={()=>changeQty(i,-1)}><Minus size={13}/></button><b>{line.quantity}</b><button onClick={()=>changeQty(i,1)}><Plus size={13}/></button></div><strong>₹{(line.shop.price*line.quantity).toFixed(2)}</strong></div>)}
     <div className="cart-total"><span>{text("सामान का कुल","Subtotal","सामान के कुल")}</span><b>₹{subtotal.toFixed(2)}</b></div><div className="cart-total"><span>{text("डिलीवरी (एक बार प्रति checkout)","Delivery (once per checkout)","डिलीवरी (हर checkout पर एक बेर)")}</span><b>₹25</b></div><div className="cart-total grand"><span>{text("कुल (COD)","Total (COD)","कुल (COD)")}</span><b>₹{(subtotal+25).toFixed(2)}</b></div>
-    <form onSubmit={placeOrder} className="mt-4 grid gap-2"><h3 className="font-semibold text-[#174c38]">{text("डिलीवरी का पता","Delivery address","डिलीवरी के पता")}</h3><label className="text-xs">प्राप्तकर्ता का नाम<input name="recipient_name" required minLength={2} className="mt-1 w-full rounded-lg border p-2.5"/></label><label className="text-xs">मोबाइल नंबर<input name="phone" type="tel" required minLength={10} className="mt-1 w-full rounded-lg border p-2.5"/></label><div className="grid grid-cols-2 gap-2"><label className="text-xs">ज़िला<input name="district" required className="mt-1 w-full rounded-lg border p-2.5"/></label><label className="text-xs">गाँव<input name="village" required className="mt-1 w-full rounded-lg border p-2.5"/></label></div><label className="text-xs">पूरा पता<input name="address_line" required minLength={5} className="mt-1 w-full rounded-lg border p-2.5"/></label><label className="text-xs">नज़दीकी पहचान (वैकल्पिक)<input name="landmark" className="mt-1 w-full rounded-lg border p-2.5"/></label><button className="checkout-button" disabled={busy}>{busy?"ऑर्डर दर्ज हो रहा है…":"पुष्टि करें और COD ऑर्डर करें"}</button></form>
+    <form onSubmit={placeOrder} className="mt-4 grid gap-2"><h3 className="font-semibold text-[#174c38]">{text("डिलीवरी का पता","Delivery address","डिलीवरी के पता")}</h3>
+     {savedAddresses.length>0&&<><label className="text-xs">{text("आपका सेव किया हुआ पता","Your saved address","रउरा सेव कइल पता")}<select name="saved_address_id" defaultValue={savedAddresses.find(a=>a.is_default)?.id??savedAddresses[0].id} className="mt-1 w-full rounded-lg border bg-white p-2.5">{savedAddresses.map(a=><option key={a.id} value={a.id}>{a.label} · {a.recipient_name} · {a.village}, {a.district}</option>)}</select></label><label className="flex items-center gap-2 text-xs"><input type="checkbox" name="use_new_address" value="true"/> {text("दूसरे पते पर डिलीवरी चाहिए","Deliver to a different address","दूसरा पता पर डिलीवरी चाहीं")}</label></>}
+     {(savedAddresses.length===0)&&<p className="text-xs text-stone-500">{text("पहली बार पता सेव होगा और अगली बार अपने आप भर जाएगा।","Your first address will be saved for future checkouts.","पहिला पता सेव होई आ अगिला बेर अपने आप भराई।")}</p>}
+     <details open={savedAddresses.length===0} className="rounded-lg border p-3"><summary className="cursor-pointer text-xs font-semibold">{text("नया / अलग delivery address भरें","Enter a new / different delivery address","नया / अलग delivery address भरीं")}</summary>
+      <div className="mt-3 grid gap-2"><label className="text-xs">{text("पते का नाम","Address label","पता के नाम")}<input name="address_label" defaultValue="Home" className="mt-1 w-full rounded-lg border p-2.5"/></label>
+      <label className="text-xs">{text("प्राप्तकर्ता का नाम","Recipient name","पावे वाला के नाम")}<input name="recipient_name" className="mt-1 w-full rounded-lg border p-2.5"/></label>
+      <label className="text-xs">{text("मोबाइल नंबर","Phone number","मोबाइल नंबर")}<input name="phone" type="tel" className="mt-1 w-full rounded-lg border p-2.5"/></label>
+      <div className="grid grid-cols-2 gap-2"><label className="text-xs">{text("ज़िला","District","जिला")}<input name="district" className="mt-1 w-full rounded-lg border p-2.5"/></label><label className="text-xs">{text("गाँव","Village","गाँव")}<input name="village" className="mt-1 w-full rounded-lg border p-2.5"/></label></div>
+      <label className="text-xs">{text("पूरा पता","Full address","पूरा पता")}<input name="address_line" className="mt-1 w-full rounded-lg border p-2.5"/></label><label className="text-xs">{text("नज़दीकी पहचान (वैकल्पिक)","Landmark (optional)","नजदीकी पहचान (जरूरी नइखे)")}<input name="landmark" className="mt-1 w-full rounded-lg border p-2.5"/></label></div></details>
+      <button className="checkout-button" disabled={busy}>{busy?text("ऑर्डर दर्ज हो रहा है…","Placing order…","ऑर्डर दर्ज हो रहल बा…"):text("पुष्टि करें और COD ऑर्डर करें","Confirm and place COD order","पक्का करीं आ COD ऑर्डर करीं")}</button></form>
     <p className="muted">{text("ईमेल OTP लॉगिन के बाद ही ऑर्डर दर्ज होगा।","Sign in with email OTP before placing an order.","ईमेल OTP लॉगिन के बादे ऑर्डर दर्ज होई।")}</p>
    </>}
    {error&&<p className="error-message">{error}</p>}<button className="text-button" onClick={()=>setCartOpen(false)}>{text("बाज़ार में वापस जाएँ","Back to marketplace","बाजार में वापस जाईं")}</button>
