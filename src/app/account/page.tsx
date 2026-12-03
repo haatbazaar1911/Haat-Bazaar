@@ -13,7 +13,7 @@ export default async function AccountPage() {
   if (error || !user) redirect("/login?next=%2Faccount");
 
   const [{ data: profile }, { data: addresses }, { count: orderCount }, { data: memberships }, { data: walletRows }, { count: referralCount }, { data: walletSummary }] = await Promise.all([
-    supabase.from("profiles").select("full_name,preferred_language,role,referral_code").eq("id", user.id).maybeSingle(),
+    (supabase as any).from("profiles").select("full_name,preferred_language,role,referral_code").eq("id", user.id).maybeSingle(),
     (supabase as any).from("customer_addresses").select("id,label,recipient_name,phone,district,village,address_line,landmark,is_default").eq("customer_id", user.id).order("is_default", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("checkouts").select("id", { count: "exact", head: true }).eq("customer_id", user.id),
     (supabase as any).from("shop_members").select("shop_id").eq("user_id", user.id).limit(1),
