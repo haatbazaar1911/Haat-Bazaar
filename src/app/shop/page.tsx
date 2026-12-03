@@ -3,7 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {logout} from "../account/actions";\nimport {addCatalogueListings,applyForShop,importCatalogueCsv,submitNewProduct,updateShopListing,updateShopOrder,updateShopProfile,uploadShopImage,uploadListingImage,quotePrescriptionOrder,updatePrescriptionShopStatus} from "./actions";
+import {logout} from "../account/actions";
+import {addCatalogueListings,applyForShop,importCatalogueCsv,submitNewProduct,updateShopListing,updateShopOrder,updateShopProfile,uploadShopImage,uploadListingImage,quotePrescriptionOrder,updatePrescriptionShopStatus} from "./actions";
 export const dynamic="force-dynamic";
 export default async function ShopLanding({searchParams}:{searchParams:Promise<{application?:string;catalogueSearch?:string;categoryId?:string}>}){
  const params=await searchParams;const catalogueSearch=(params.catalogueSearch??"").trim().toLocaleLowerCase();const selectedCategory=params.categoryId??"";const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login?next=%2Fshop");
