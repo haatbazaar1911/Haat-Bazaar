@@ -178,6 +178,7 @@ const translations: Record<Locale, Record<string, string>> = {
     "₹ कीमत": "₹ Price",
     "कीमत": "Price",
     "OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।": "Your profile is created only after OTP verification. Supabase Auth Email/SMTP must be enabled to send email OTPs.",
+    "Manage your shop, catalogue, prices, availability and customer orders. अपनी दुकान, सामान और उपलब्धता यहाँ संभालें।": "Manage your shop, catalogue, prices, availability and customer orders.",
 
   hi: {},
   bho: {}
@@ -424,6 +425,10 @@ const hindi: Record<string,string> = {
     "Default": "डिफ़ॉल्ट",
     "View order history": "ऑर्डर इतिहास देखें",
     "Continue shopping": "खरीदारी जारी रखें",
+    "आपको सौंपे गए orders और delivery status यहीं संभालें।": "आपको सौंपे गए ऑर्डर और डिलीवरी की स्थिति यहीं संभालें।",
+    "अभी कोई delivery assign नहीं हुई है।": "अभी कोई डिलीवरी नहीं सौंपी गई है।",
+    "अभी कोई order नहीं आया है।": "अभी कोई ऑर्डर नहीं आया है।",
+    "OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।": "OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।",
 
 };
 
@@ -670,6 +675,10 @@ const bhojpuri: Record<string,string> = {
     "Saved delivery addresses →": "सहेजल डिलीवरी पता →",
     "Open Haat Bazaar Admin Panel →": "Haat Bazaar एडमिन पैनल खोलीं →",
     "Your delivery address will be saved automatically when you place your first order.": "पहिला ऑर्डर देला पर रउरा डिलीवरी पता अपने आप सहेजाई।",
+    "आपको सौंपे गए orders और delivery status यहीं संभालें।": "रउरा के सौंपल ऑर्डर आ डिलीवरी के हाल इहें देखीं।",
+    "अभी कोई delivery assign नहीं हुई है।": "अभी कवनो डिलीवरी नइखे सौंपल गइल।",
+    "अभी कोई order नहीं आया है।": "अभी कवनो ऑर्डर नइखे आइल।",
+    "OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।": "OTP जांच के बादे प्रोफाइल बनी। ईमेल OTP भेजे खातिर Supabase Auth Email/SMTP चालू रहे के चाहीं।",
 
 };
 
