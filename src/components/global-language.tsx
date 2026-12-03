@@ -429,6 +429,11 @@ const hindi: Record<string,string> = {
     "अभी कोई delivery assign नहीं हुई है।": "अभी कोई डिलीवरी नहीं सौंपी गई है।",
     "अभी कोई order नहीं आया है।": "अभी कोई ऑर्डर नहीं आया है।",
     "OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।": "OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।",
+    "Install Haat Bazaar": "Haat Bazaar इंस्टॉल करें",
+    "Tap Share, then “Add to Home Screen” to install the app.": "इंस्टॉल करने के लिए Share दबाएँ, फिर “Add to Home Screen” चुनें।",
+    "Add the app to your home screen for faster shopping and order updates.": "तेज़ खरीदारी और ऑर्डर अपडेट के लिए ऐप को होम स्क्रीन पर जोड़ें।",
+    "Install": "इंस्टॉल करें",
+    "Dismiss install prompt": "इंस्टॉल संदेश बंद करें",
 
 };
 
@@ -679,6 +684,11 @@ const bhojpuri: Record<string,string> = {
     "अभी कोई delivery assign नहीं हुई है।": "अभी कवनो डिलीवरी नइखे सौंपल गइल।",
     "अभी कोई order नहीं आया है।": "अभी कवनो ऑर्डर नइखे आइल।",
     "OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।": "OTP जांच के बादे प्रोफाइल बनी। ईमेल OTP भेजे खातिर Supabase Auth Email/SMTP चालू रहे के चाहीं।",
+    "Install Haat Bazaar": "Haat Bazaar इंस्टॉल करीं",
+    "Tap Share, then “Add to Home Screen” to install the app.": "इंस्टॉल करे खातिर Share दबाईं, फेर “Add to Home Screen” चुनीं।",
+    "Add the app to your home screen for faster shopping and order updates.": "जल्दी खरीदारी आ ऑर्डर अपडेट खातिर ऐप होम स्क्रीन पर जोड़ीं।",
+    "Install": "इंस्टॉल करीं",
+    "Dismiss install prompt": "इंस्टॉल संदेश बंद करीं",
 
 };
 
