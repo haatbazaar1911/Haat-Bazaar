@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
