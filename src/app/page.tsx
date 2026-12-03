@@ -12,7 +12,7 @@ export default async function HomePage() {
     ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
     supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").is("parent_id",null).eq("is_active",true).order("sort_order"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (supabase as any).from("shops").select("id,name,phone,address,market_id,markets(village),doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").order("name"),
+    (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").order("name"),
   ]);
 
   const mapped = (rows ?? []).map((product) => {
@@ -60,6 +60,6 @@ export default async function HomePage() {
 
   const mappedCategories=(categories??[]).map(category=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map(t=>[t.locale,t.name])) as Record<string,string>}));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.markets?.village??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));
+  const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));
   return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} />;
 }
