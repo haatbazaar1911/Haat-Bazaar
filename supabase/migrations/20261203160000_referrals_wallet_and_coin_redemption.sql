@@ -49,11 +49,12 @@ declare v_user uuid:=auth.uid(); v_referrer uuid; v_code text:=upper(trim(coales
 begin
  if v_user is null then raise exception 'Please sign in to apply a referral code.'; end if;
  if v_code='' then raise exception 'Enter a valid referral code.'; end if;
+ if not exists(select 1 from public.profiles where id=v_user and role='customer') then raise exception 'Referral rewards are available to customer accounts only.'; end if;
  perform 1 from public.profiles where id=v_user for update;
  if not found then raise exception 'Your customer profile is not ready yet.'; end if;
  if exists(select 1 from public.profiles where id=v_user and referred_by is not null) then raise exception 'A referral code has already been applied to this account.'; end if;
  if exists(select 1 from public.checkouts where customer_id=v_user) then raise exception 'A referral code can only be applied before your first order.'; end if;
- select id into v_referrer from public.profiles where referral_code=v_code;
+ select id into v_referrer from public.profiles where referral_code=v_code and role='customer';
  if v_referrer is null then raise exception 'That referral code is not valid.'; end if;
  if v_referrer=v_user then raise exception 'You cannot use your own referral code.'; end if;
  update public.profiles set referred_by=v_referrer where id=v_user;
@@ -101,11 +102,13 @@ begin
  on conflict(user_id,reference_key) do nothing;
 end;
 $function$;
+revoke all on function private.award_referral_for_checkout(uuid,uuid) from public,anon,authenticated;
 create or replace function private.award_referral_for_checkout_trigger()
 returns trigger language plpgsql security definer set search_path=''
 as $function$
 begin perform private.award_referral_for_checkout(new.customer_id,new.id); return new; end;
 $function$;
+revoke all on function private.award_referral_for_checkout_trigger() from public,anon,authenticated;
 
 create or replace function private.reverse_cancelled_referral_rewards()
 returns trigger language plpgsql security definer set search_path=''
@@ -121,6 +124,7 @@ begin
  return new;
 end;
 $function$;
+revoke all on function private.reverse_cancelled_referral_rewards() from public,anon,authenticated;
 
 drop trigger if exists award_referral_after_checkout on public.checkouts;
 create trigger award_referral_after_checkout after insert on public.checkouts for each row execute function private.award_referral_for_checkout_trigger();
