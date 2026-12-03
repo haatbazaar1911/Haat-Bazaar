@@ -6,7 +6,8 @@ export const dynamic="force-dynamic";
 export default async function AdminLanding(){
  const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user)redirect("/login?next=%2Fadmin");if(user.app_metadata?.role!=="admin")redirect("/");
  const [{data:shops},{data:submissions},{data:markets},{data:coverageRows},{data:products},{data:profiles},{data:orders},{data:categories},{data:listings},{data:medicalRequests}]=await Promise.all([
-  supabase.from("shops").select("id,name,owner_name,phone,address,description,status,market_id,is_medical_shop,doctor_visit_available").order("created_at",{ascending:false}),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (supabase as any).from("shops").select("id,name,owner_name,phone,address,description,status,market_id,is_medical_shop,doctor_visit_available").order("created_at",{ascending:false}),
   supabase.from("product_submissions").select("id,name,locale,proposed_unit,status,created_at,shops(name)").eq("status","pending").order("created_at",{ascending:true}),
   supabase.from("markets").select("id,name,district,village,is_active").order("district"),
   supabase.from("market_delivery_coverage").select("market_id,is_verified,notes,verified_at"),
