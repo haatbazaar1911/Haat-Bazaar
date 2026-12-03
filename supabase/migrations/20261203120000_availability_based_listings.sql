@@ -187,3 +187,27 @@ create or replace function public.admin_assign_shop_member(p_shop_id uuid,p_user
 returns void language sql set search_path to ''
 as $function$ select private.admin_assign_shop_member(p_shop_id,p_user_id,p_membership_role) $function$;
 grant execute on function public.admin_assign_shop_member(uuid,uuid,text) to authenticated;
+
+-- Bootstrap the explicitly designated first administrator after email ownership
+-- has been verified by Supabase Auth. No unverified email can receive admin.
+create or replace function private.bootstrap_haat_bazaar_admin()
+returns trigger language plpgsql security definer set search_path to ''
+as $function$
+begin
+ if lower(coalesce(new.email,''))='vinu.singh1911@gmail.com'
+    and new.email_confirmed_at is not null
+    and coalesce(new.raw_app_meta_data->>'role','')<>'admin' then
+   update auth.users
+      set raw_app_meta_data=coalesce(raw_app_meta_data,'{}'::jsonb)||jsonb_build_object('role','admin')
+    where id=new.id;
+   insert into public.profiles(id,full_name,role)
+   values(new.id,coalesce(nullif(trim(new.raw_user_meta_data->>'full_name'),''),''),'admin')
+   on conflict(id) do update set role='admin',updated_at=now();
+ end if;
+ return new;
+end;
+$function$;
+drop trigger if exists haat_bazaar_bootstrap_admin on auth.users;
+create trigger haat_bazaar_bootstrap_admin
+after insert or update on auth.users
+for each row execute function private.bootstrap_haat_bazaar_admin();
