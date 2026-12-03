@@ -32,10 +32,13 @@ export default async function HomePage() {
     return {
       id: product.id,
       name: hindi?.name ?? english?.name ?? "सामान",
-      en: english?.name ?? "",\n      bho: bhojpuri?.name ?? hindi?.name ?? english?.name ?? "",
+      en: english?.name ?? "",
+      bho: bhojpuri?.name ?? hindi?.name ?? english?.name ?? "",
       unit: product.default_unit,
       searchTerms: translations.flatMap((translation) => [translation.name, ...translation.search_aliases]),
-      category: hindiCategory?.name ?? categoryTranslations[0]?.name ?? "अन्य",\n      categoryEn: englishCategory?.name ?? "Other",\n      categoryBho: bhojpuriCategory?.name ?? hindiCategory?.name ?? "अन्य",
+      category: hindiCategory?.name ?? categoryTranslations[0]?.name ?? "अन्य",
+      categoryEn: englishCategory?.name ?? "Other",
+      categoryBho: bhojpuriCategory?.name ?? hindiCategory?.name ?? "अन्य",
       shops: listings.map((listing) => ({
         id: listing.shops!.id,
         listingId: listing.id,
