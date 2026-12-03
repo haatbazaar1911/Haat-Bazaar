@@ -164,3 +164,34 @@ body{background:#f8f6ed;color:#21372c;font-family:Inter,Arial,"Noto Sans Devanag
  .desktop-nav{display:none}
 }
 @media(max-width:380px){.account-button span{display:none}.market-pill b{max-width:95px}}
+
+/* Responsive header: brand + account actions on row one; market + language on row two. */
+.nav-actions{display:flex;align-items:center;gap:8px;flex:none}
+.account-wrap{position:relative}
+.account-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.account-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:70;width:min(250px,calc(100vw - 32px));padding:9px;border:1px solid var(--line);border-radius:14px;background:#fffdf8;box-shadow:0 16px 42px #1d35251f}
+.account-menu a,.account-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:9px;background:transparent;color:var(--green);text-align:left;text-decoration:none;font-size:13px;font-weight:700}
+.account-menu a:hover,.account-menu button:hover{background:#edf3e9}
+.account-menu .account-email{overflow-wrap:anywhere;padding:7px 10px 9px;border-bottom:1px solid var(--line);color:#77796f;font-size:11px}
+@media(max-width:760px){
+ .nav-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "market language";align-items:center;gap:8px;height:auto;min-height:76px;padding-block:10px}
+ .brand{grid-area:brand;flex:none;min-width:0;font-size:18px}
+ .brand-mark{width:43px;height:43px}
+ .market-wrap{grid-area:market;min-width:0;width:100%}
+ .market-pill{width:100%;min-height:42px;justify-content:space-between;margin:0;padding:7px 10px;text-align:left}
+ .market-pill b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+ .language-wrap{grid-area:language;justify-self:end}
+ .language-pill{min-height:42px;padding:7px 10px}
+ .desktop-nav{display:none}
+ .nav-actions{grid-area:actions;justify-self:end;gap:7px}
+ .account-button{min-height:40px;padding:9px 10px}
+ .account-button span{font-size:11px}
+ .cart-button{min-height:40px;padding:9px 11px;font-size:11px}
+}
+@media(max-width:370px){
+ .account-button span{display:none}
+ .brand{font-size:16px}
+ .brand-mark{width:39px;height:39px}
+ .market-pill b{max-width:125px}
+ .language-pill{gap:5px;font-size:11px}
+}
