@@ -8,9 +8,9 @@ export default async function HomePage() {
   const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows }] = await Promise.all([
     supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
     supabase.from("catalogue_products").select(
-      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,shops(id,name,market_id,status,is_open))",
+      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,shops(id,name,market_id,status,is_open))",
     ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
-    supabase.from("categories").select("id,icon,category_translations(locale,name)").eq("is_active",true).order("sort_order"),
+    supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").is("parent_id",null).eq("is_active",true).order("sort_order"),
     supabase.from("shops").select("id,name,phone,address,market_id,markets(village),doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").order("name"),
   ]);
 
@@ -33,7 +33,7 @@ export default async function HomePage() {
 
     return {
       id: product.id,
-      categoryId: product.category_id,
+      categoryId: product.categories?.parent_id ?? product.category_id,
       name: hindi?.name ?? english?.name ?? "सामान",
       en: english?.name ?? "",
       bho: bhojpuri?.name ?? hindi?.name ?? english?.name ?? "",
