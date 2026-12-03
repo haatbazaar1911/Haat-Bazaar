@@ -24,38 +24,39 @@ const bhojpuri: Record<string,string> = {
 translations.hi = hindi;
 translations.bho = bhojpuri;
 
+const textOrigins = new WeakMap<Text, { original: string; last: string }>();
+
 function applyTranslations(locale: Locale) {
-  const dictionary = translations[locale];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node: Node | null;
   while ((node = walker.nextNode())) {
-    if (!node.parentElement || node.parentElement.closest("[data-no-translate],script,style")) continue;
-    const raw = node.textContent ?? "";
+    const textNode = node as Text;
+    if (!textNode.parentElement || textNode.parentElement.closest("[data-no-translate],script,style")) continue;
+    const raw = textNode.textContent ?? "";
     const trimmed = raw.trim();
     if (!trimmed) continue;
-    const original = (node as Text).dataset?.originalText ?? trimmed;
-    if (!(node as Text).dataset) continue;
-    (node as Text).dataset.originalText = original;
-    const translated = dictionary[original];
-    if (translated && translated !== trimmed) {
-      const start = raw.indexOf(trimmed);
-      node.textContent = raw.slice(0, start) + translated + raw.slice(start + trimmed.length);
-    } else if (trimmed !== original && dictionary === translations.en && hindi[trimmed]) {
-      const start = raw.indexOf(trimmed);
-      node.textContent = raw.slice(0, start) + original + raw.slice(start + trimmed.length);
-    } else if (locale === "en" && hindi[original]) {
-      const start = raw.indexOf(trimmed);
-      node.textContent = raw.slice(0, start) + hindi[original] + raw.slice(start + trimmed.length);
-    }
+    const previous = textOrigins.get(textNode);
+    const original = previous && trimmed === previous.last ? previous.original : trimmed;
+    const dictionary = translations[locale];
+    const translated = locale === "en"
+      ? (translations.en[original] ?? original)
+      : locale === "hi"
+        ? (hindi[original] ?? original)
+        : (bhojpuri[original] ?? translations.en[original] ?? original);
+    const leading = raw.slice(0, raw.indexOf(trimmed));
+    const trailing = raw.slice(raw.indexOf(trimmed) + trimmed.length);
+    if (translated !== trimmed) textNode.textContent = leading + translated + trailing;
+    textOrigins.set(textNode, { original, last: translated });
   }
   document.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],a[aria-label],input[title],button[title]").forEach(el => {
     for (const attr of ["placeholder","aria-label","title"] as const) {
       const value = el.getAttribute(attr);
       if (!value) continue;
-      const original = el.dataset["original"+attr] ?? value;
-      el.dataset["original"+attr] = original;
-      const translated = dictionary[original];
-      if (translated) el.setAttribute(attr, translated);
+      const key = "original" + attr;
+      const original = el.dataset[key] ?? value;
+      el.dataset[key] = original;
+      const translated = locale === "en" ? (translations.en[original] ?? original) : locale === "hi" ? (hindi[original] ?? original) : (bhojpuri[original] ?? translations.en[original] ?? original);
+      if (translated !== value) el.setAttribute(attr, translated);
     }
   });
 }
@@ -67,11 +68,14 @@ export default function GlobalLanguage() {
     const saved = window.localStorage.getItem("haat-bazaar-locale");
     const initial: Locale = saved === "hi" || saved === "bho" ? saved : "en";
     setLocale(initial);
+    document.documentElement.lang = initial;
     const apply = () => applyTranslations(initial);
     apply();
     const observer = new MutationObserver(() => applyTranslations((window.localStorage.getItem("haat-bazaar-locale") as Locale) || "en"));
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
-    return () => observer.disconnect();
+    const syncLocale = (event: Event) => { const next = (event as CustomEvent<Locale>).detail; if (next === "en" || next === "hi" || next === "bho") { setLocale(next); document.documentElement.lang = next; applyTranslations(next); } };
+    window.addEventListener("haat-bazaar-locale-change", syncLocale);
+    return () => { observer.disconnect(); window.removeEventListener("haat-bazaar-locale-change", syncLocale); };
   }, []);
   function changeLanguage(next: Locale) {
     setLocale(next);
