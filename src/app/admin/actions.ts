@@ -1,0 +1,44 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+function value(data:FormData,key:string){return String(data.get(key)??"").trim();}
+async function adminClient(){const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login");if(user.app_metadata?.role!=="admin")redirect("/");return supabase;}
+export async function reviewShop(formData:FormData){const s=await adminClient();const id=value(formData,"shopId"),decision=value(formData,"decision");if(!id||!["approved","rejected","suspended","pending"].includes(decision))throw new Error("Invalid shop review.");const {error}=await s.rpc("admin_review_shop",{target_shop:id,decision:decision as "approved"|"rejected"|"suspended"|"pending",review_note:undefined});if(error)throw new Error(error.message);revalidatePath("/admin");}
+export async function reviewProductSubmission(formData:FormData){const s=await adminClient();const id=value(formData,"submissionId"),decision=value(formData,"decision");if(!id||!["approved","rejected"].includes(decision))throw new Error("Invalid product review.");const {error}=await s.rpc("admin_review_product_submission",{target_submission:id,decision:decision as "approved"|"rejected",review_note:undefined});if(error)throw new Error(error.message);revalidatePath("/admin");}
+export async function createMarket(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_create_market",{p_name:value(formData,"name"),p_district:value(formData,"district"),p_village:value(formData,"village")});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");}
+export async function createCatalogueProduct(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_create_catalogue_product",{p_name:value(formData,"name"),p_locale:value(formData,"locale")||"hi",p_unit:value(formData,"unit")||"kg",p_category_id:value(formData,"categoryId")||undefined,p_description:value(formData,"description")||undefined});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/");}
+export async function setProfileRole(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_set_profile_role",{p_user_id:value(formData,"userId"),p_role:value(formData,"role")});if(error)throw new Error(error.message);revalidatePath("/admin");}
+export async function assignDelivery(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_assign_delivery",{p_order_id:value(formData,"orderId"),p_partner_id:value(formData,"partnerId")});if(error)throw new Error(error.message);revalidatePath("/admin");}
+
+export async function createCategory(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_create_category",{p_name:value(formData,"name"),p_locale:value(formData,"locale")||"hi",p_icon:value(formData,"icon")||undefined});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/");}
+
+export async function setListingStatus(formData:FormData){
+ const s=await adminClient();
+ const {error}=await s.rpc("admin_set_listing_status",{
+  p_listing_id:value(formData,"listingId"),
+  p_status:value(formData,"status") as "active"|"paused"|"suspended"|"out_of_stock"
+ });
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");
+}
+export async function setMarketActive(formData:FormData){
+ const s=await adminClient();
+ const {error}=await s.rpc("admin_set_market_active",{
+  p_market_id:value(formData,"marketId"),
+  p_is_active:value(formData,"isActive")==="true"
+ });
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");
+}
+
+export async function setMarketDeliveryCoverage(formData:FormData){
+ const s=await adminClient();
+ const {error}=await s.rpc("admin_set_market_delivery_coverage",{
+  p_market_id:value(formData,"marketId"),
+  p_is_verified:value(formData,"isVerified")==="true",
+  p_notes:value(formData,"notes")||null
+ });
+ if(error) throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
+}
