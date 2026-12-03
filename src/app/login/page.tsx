@@ -72,7 +72,7 @@ export default function LoginPage() {
 
       const profilePayload = {
         full_name: verifiedName,
-        preferred_language: "en" as const,
+        preferred_language: locale as "en" | "hi" | "bho",
       };
       const profileResult = existingProfile
         ? await supabase.from("profiles").update(profilePayload).eq("id", data.user.id)
