@@ -32,3 +32,5 @@ insert into public.category_translations(category_id,locale,name)
 select c.id,v.locale,v.name from public.categories c cross join (values ('hi','दवाइयाँ'),('en','Medicines'),('bho','दवाई')) v(locale,name) where c.slug='medicines'
 on conflict (category_id,locale) do update set name=excluded.name;
 update public.markets set is_active=true where slug in ('rampur-saran-bihar','sohae-saran-bihar','ekma-saran-bihar');
+
+update public.categories set parent_id=(select id from public.categories where slug='food') where slug in ('vegetables','fruits','grains-pulses','oils-spices','dairy','grocery-atta-flour','grocery-rice','grocery-dal-pulses','grocery-oil-ghee','grocery-spices','grocery-sugar-jaggery','grocery-tea-coffee','grocery-dry-fruits','grocery-masala-papad','grocery-salt','vegetables-potato-onion','vegetables-tomato-chilli','vegetables-seasonal','vegetables-leafy','fruits-fresh','food-dairy','food-snacks','food-sweets','food-beverages','food-breakfast','food-ready-to-eat');
