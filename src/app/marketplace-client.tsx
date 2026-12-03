@@ -32,7 +32,8 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="hi"||saved==="en"||saved==="bho")setLocale(saved);},[]);
  useEffect(()=>{window.localStorage.setItem("haat-bazaar-locale",locale);},[locale]);
  const languageName=locale==="hi"?"हिन्दी":locale==="bho"?"भोजपुरी":"English";
- const text=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;\n const categoryName=(cat:string)=>{const p=products.find(item=>item.category===cat);return locale==="en"?(p?.categoryEn??cat):locale==="bho"?(p?.categoryBho??cat):cat;};
+ const text=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
+ const categoryName=(cat:string)=>{const p=products.find(item=>item.category===cat);return locale==="en"?(p?.categoryEn??cat):locale==="bho"?(p?.categoryBho??cat):cat;};
  useEffect(()=>{let savedCart:CartLine[]=[];try{const saved=window.localStorage.getItem("haat-bazaar-cart");if(saved)savedCart=JSON.parse(saved) as CartLine[];}catch{}requestAnimationFrame(()=>{if(savedCart.length){setCart(savedCart);if(savedCart[0]?.shop.marketId)setMarketId(savedCart[0].shop.marketId);}hydrated.current=true;});},[]);
  useEffect(()=>{if(hydrated.current){try{window.localStorage.setItem("haat-bazaar-cart",JSON.stringify(cart));}catch{}}},[cart]);
  const market=markets.find(m=>m.id===marketId);
