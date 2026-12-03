@@ -24,7 +24,7 @@ create policy "Customers and providers view visit requests" on public.medical_vi
 create policy "Providers update visit requests" on public.medical_visit_requests for update to authenticated using (
  public.is_admin() or public.is_shop_member(shop_id)
 ) with check (public.is_admin() or public.is_shop_member(shop_id));
-insert into public.categories(slug,icon,sort_order,is_active) values ('food','🍱',1,true),('medicines','💊',2,true) on conflict (slug) do update set is_active=true;
+insert into public.categories(slug,icon,sort_order,is_active) values ('food','🍱',500,true),('medicines','💊',600,true) on conflict (slug) do update set is_active=true;
 insert into public.category_translations(category_id,locale,name)
 select c.id,v.locale,v.name from public.categories c cross join (values ('hi','खाद्य पदार्थ'),('en','Food'),('bho','खाए-पिए के सामान')) v(locale,name) where c.slug='food'
 on conflict (category_id,locale) do update set name=excluded.name;
@@ -33,4 +33,14 @@ select c.id,v.locale,v.name from public.categories c cross join (values ('hi','�
 on conflict (category_id,locale) do update set name=excluded.name;
 update public.markets set is_active=true where slug in ('rampur-saran-bihar','sohae-saran-bihar','ekma-saran-bihar');
 
-update public.categories set parent_id=(select id from public.categories where slug='food') where slug in ('vegetables','fruits','grains-pulses','oils-spices','dairy','grocery-atta-flour','grocery-rice','grocery-dal-pulses','grocery-oil-ghee','grocery-spices','grocery-sugar-jaggery','grocery-tea-coffee','grocery-dry-fruits','grocery-masala-papad','grocery-salt','vegetables-potato-onion','vegetables-tomato-chilli','vegetables-seasonal','vegetables-leafy','fruits-fresh','food-dairy','food-snacks','food-sweets','food-beverages','food-breakfast','food-ready-to-eat');
+-- Keep every pre-existing category available at the top level. Only the
+-- street-food subcategories belong under Food; dairy remains separate.
+update public.categories
+set parent_id = null
+where slug not in ('food-snacks','food-sweets','food-breakfast','food-ready-to-eat','food-dairy');
+update public.categories
+set parent_id = (select id from public.categories where slug='food')
+where slug in ('food-snacks','food-sweets','food-breakfast','food-ready-to-eat');
+update public.categories
+set parent_id = (select id from public.categories where slug='dairy')
+where slug='food-dairy';
