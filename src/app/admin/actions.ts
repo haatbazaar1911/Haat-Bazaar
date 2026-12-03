@@ -89,3 +89,10 @@ export async function updateAdminShop(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
 }
+
+export async function assignShopMember(formData:FormData){
+ const s=await adminClient();
+ const {error}=await s.rpc("admin_assign_shop_member",{p_shop_id:value(formData,"shopId"),p_user_id:value(formData,"userId"),p_membership_role:value(formData,"membershipRole")||"owner"});
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/shop");
+}
