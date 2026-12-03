@@ -100,3 +100,18 @@ export async function assignShopMember(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/shop");
 }
+
+export async function assignPrescriptionDelivery(formData:FormData){
+ const s=await adminClient();const orderId=value(formData,"orderId"),partnerId=value(formData,"partnerId");
+ if(!orderId||!partnerId)throw new Error("Select a prescription order and delivery partner.");
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (s as any).schema("private").rpc("assign_prescription_delivery",{p_order_id:orderId,p_partner_id:partnerId});
+ if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/delivery");revalidatePath("/orders");
+}
+export async function updateAdminPrescriptionStatus(formData:FormData){
+ const s=await adminClient();const orderId=value(formData,"orderId"),status=value(formData,"status"),note=value(formData,"note");
+ if(!orderId||!["rejected","packing","packed"].includes(status))throw new Error("Invalid prescription status.");
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (s as any).schema("private").rpc("set_prescription_status",{p_order_id:orderId,p_status:status,p_note:note||null});
+ if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/orders");
+}
