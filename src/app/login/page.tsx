@@ -17,8 +17,8 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [locale,setLocale]=useState<"hi"|"en"|"bho">("hi");
-  useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="en"||saved==="bho"||saved==="hi")requestAnimationFrame(()=>setLocale(saved));},[]);
+  const [locale,setLocale]=useState<"hi"|"en"|"bho">("en");
+  useEffect(()=>{const apply=()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="en"||saved==="bho"||saved==="hi")setLocale(saved);};apply();window.addEventListener("haat-bazaar-locale-change",apply);return()=>window.removeEventListener("haat-bazaar-locale-change",apply);},[]);
   const t=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
 
   async function sendOtp(event: FormEvent<HTMLFormElement>) {
@@ -72,7 +72,7 @@ export default function LoginPage() {
 
       const profilePayload = {
         full_name: verifiedName,
-        preferred_language: "hi" as const,
+        preferred_language: locale as "en" | "hi" | "bho",
       };
       const profileResult = existingProfile
         ? await supabase.from("profiles").update(profilePayload).eq("id", data.user.id)
