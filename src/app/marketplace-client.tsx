@@ -84,6 +84,7 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
     p_market_id:marketId,p_address_id:addressId,p_items:cart.map(line=>({listing_id:line.shop.listingId,quantity:line.quantity,expected_price:line.shop.price})),p_customer_note:undefined,p_locale:locale,p_wallet_redeem:appliedWalletRedeem
    });
    if(checkoutError)throw checkoutError;
+   if(!checkoutId)throw new Error("Checkout could not be created. Please try again.");
    setCheckoutDone(checkoutId);setCart([]);setWalletRedeem(0);setWalletBalance(current=>Math.max(0,current-appliedWalletRedeem));
   }catch(err){setError(err instanceof Error?err.message:text("ऑर्डर दर्ज नहीं हो सका।","Could not place your order.","ऑर्डर दर्ज ना हो सकल।"));}
   finally{setBusy(false);}
