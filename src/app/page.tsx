@@ -27,7 +27,6 @@ export default async function HomePage() {
     const listings = (product.shop_listings ?? []).filter((listing) =>
       listing.status === "active" &&
       listing.is_available &&
-      listing.stock_quantity > 0 &&
       listing.shops?.status === "approved" &&
       listing.shops.is_open
     );
@@ -50,7 +49,6 @@ export default async function HomePage() {
         price: Number(listing.price),
         unit: listing.unit,
         available: listing.is_available,
-        stock: Number(listing.stock_quantity),
         marketId: listing.shops!.market_id,
       })),
     };
