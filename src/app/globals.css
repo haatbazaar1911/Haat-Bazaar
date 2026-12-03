@@ -321,3 +321,33 @@ main.min-h-screen.bg-\[\#f5f3ec\] h1,main.min-h-screen.bg-\[\#f5f3ec\] h2,main.m
 }
 @keyframes sheet-rise{from{transform:translateY(24px);opacity:.8}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Operational workspace polish */
+.admin-portal,.orders-page,.delivery-portal,.account-portal,.shop-register-page{background:#f4f6f8!important;color:#111827}
+.admin-portal>div>section,.orders-page>div>section,.delivery-portal>div>section,.account-portal>div>section,.shop-register-page>div>section{border:1px solid #e5e7eb!important;border-radius:16px!important;background:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.admin-portal>div>section:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-portal>div>section:first-of-type>div{border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.admin-portal h1,.admin-portal h2,.shop-portal h1,.shop-portal h2,.orders-page h1,.orders-page h2,.delivery-portal h1,.delivery-portal h2,.account-portal h1,.account-portal h2{color:#111827;letter-spacing:-.025em}
+.admin-portal input,.admin-portal select,.admin-portal textarea,.shop-portal input,.shop-portal select,.shop-portal textarea,.shop-register-page input,.shop-register-page select,.shop-register-page textarea{min-height:40px;border:1px solid #d1d5db;border-radius:10px;background:#fff;padding:9px 11px;font-size:13px}
+.admin-portal input:focus,.admin-portal select:focus,.admin-portal textarea:focus,.shop-portal input:focus,.shop-portal select:focus,.shop-portal textarea:focus,.shop-register-page input:focus,.shop-register-page select:focus,.shop-register-page textarea:focus{border-color:#15803d;outline:2px solid rgba(21,128,61,.12)}
+.admin-portal button,.shop-portal button,.orders-page button,.delivery-portal button,.shop-register-page button,.account-portal button{min-height:36px;border-radius:10px;transition:transform .1s ease,box-shadow .16s ease,background .16s ease}
+.admin-portal button:active,.shop-portal button:active,.orders-page button:active,.delivery-portal button:active,.shop-register-page button:active{transform:scale(.98)}
+.admin-portal article,.shop-portal article,.orders-page article,.delivery-portal article{border-color:#e5e7eb!important;border-radius:14px!important;background:#fff}
+.admin-portal article .bg-\[\#f7f6ef\],.shop-portal article .bg-\[\#f7f6ef\],.orders-page article .bg-\[\#f7f6ef\],.delivery-portal article .bg-\[\#f7f6ef\]{background:#f8fafc!important;border-radius:12px}
+.admin-portal .rounded-full,.shop-portal .rounded-full,.orders-page .rounded-full,.delivery-portal .rounded-full{font-weight:700}
+.admin-portal .grid.gap-4>div{min-width:0}
+.shop-portal section{padding:18px!important}
+.shop-portal .grid.grid-cols-\[auto_1fr_90px_104px\]{gap:10px;padding:10px;border-color:#e5e7eb;border-radius:12px;background:#fff}
+.shop-portal input[type=number]{height:36px;min-height:36px;border-radius:9px}
+.shop-portal input[type=checkbox]{accent-color:#15803d}
+.orders-page article,.delivery-portal article{padding:16px}
+.orders-page article>div:first-child,.delivery-portal article>div:first-child{gap:10px}
+.orders-page article .rounded-xl.bg-\[\#f7f6ef\],.delivery-portal article .rounded-xl.bg-\[\#f7f6ef\]{background:#f8fafc!important;border:1px solid #eef2f7}
+.account-portal a{transition:transform .12s ease,box-shadow .16s ease}
+.account-portal a:hover{box-shadow:0 5px 16px rgba(15,23,42,.06)}
+.shop-register-page label{gap:7px}
+.shop-register-page input,.shop-register-page select,.shop-register-page textarea{min-height:44px;border-radius:12px}
+.admin-portal .mt-8.rounded-2xl,.shop-portal .rounded-2xl{box-shadow:0 2px 8px rgba(0,0,0,.035)}
+@media(min-width:640px){.admin-portal>div>section:first-of-type{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:639px){.admin-portal,.shop-portal,.orders-page,.delivery-portal,.account-portal,.shop-register-page{padding:14px!important}.admin-portal>div>section:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-portal>div>section:first-of-type>div{padding:14px}.admin-portal h1,.shop-portal h1,.orders-page h1,.delivery-portal h1{font-size:25px}.shop-portal section{padding:14px!important}}
