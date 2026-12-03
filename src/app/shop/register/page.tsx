@@ -21,7 +21,7 @@ export default async function ShopRegistrationPage() {
   const ownerName = profile?.full_name || String(user.user_metadata?.full_name ?? "");
 
   return (
-    <main className="min-h-screen bg-[#f5f3ec] p-5 sm:p-8">
+    <main className="shop-register-page min-h-screen bg-[#f5f3ec] p-5 sm:p-8">
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center justify-between gap-3">
           <Link href="/account" className="text-sm font-semibold text-[#174c38]">← My account</Link>
