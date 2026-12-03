@@ -105,7 +105,7 @@ export async function assignPrescriptionDelivery(formData:FormData){
  const s=await adminClient();const orderId=value(formData,"orderId"),partnerId=value(formData,"partnerId");
  if(!orderId||!partnerId)throw new Error("Select a prescription order and delivery partner.");
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
- const {error}=await (s as any).schema("private").rpc("assign_prescription_delivery",{p_order_id:orderId,p_partner_id:partnerId});
+ const {error}=await (s as any).rpc("assign_prescription_delivery",{p_order_id:orderId,p_partner_id:partnerId});
  if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/delivery");revalidatePath("/orders");
 }
 export async function updateAdminPrescriptionStatus(formData:FormData){
