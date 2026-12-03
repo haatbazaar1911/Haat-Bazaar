@@ -152,14 +152,15 @@ const translations: Record<Locale, Record<string, string>> = {
     "खोलने के लिए verified delivery coverage और कम-से-कम एक approved shop में active stock ज़रूरी है।": "To open a locality, delivery coverage must be verified and at least one approved shop must have active stock.",
     "दुकान स्वीकृत होने के बाद catalogue सामान और कीमतें जोड़ सकेंगे।": "After your shop is approved, you can add catalogue products and prices.",
     "दुकान आईडी:": "Shop ID:",
-    "दुबारा जोड़ें": "Add again",    "मेडिकल / Pharmacy": "Medical / Pharmacy",
+    "दुबारा जोड़ें": "Add again",
+    "मेडिकल / Pharmacy": "Medical / Pharmacy",
     "डॉक्टर घर विज़िट की पूछताछ उपलब्ध": "Doctor home-visit enquiries available",
     "Icon emoji (वैकल्पिक)": "Icon emoji (optional)",
     "दुकान की फोटो (JPG/PNG/WebP, अधिकतम 1 MB)": "Shop photo (JPG/PNG/WebP, max 1 MB)",
     "हटाया गया · दोबारा जोड़ सकते हैं": "Removed · You can add it again",
     "Template में product_id, price, unit और available (true/false) भरें। अधिकतम 200 rows, 1 MB तक।": "Fill product_id, price, unit and available (true/false) in the template. Up to 200 rows and 1 MB.",
     "Delivery partner चुनें": "Choose a delivery partner",
-
+  },
   hi: {},
   bho: {}
 };
