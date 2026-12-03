@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import ReferralShareButton from "@/components/referral-share-button";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ReferralPanel({code,balance,referralCount,referralLink}:{code:string;balance:number;referralCount:number;referralLink:string}) {
@@ -20,10 +21,7 @@ export default function ReferralPanel({code,balance,referralCount,referralLink}:
   setMessage("Referral code applied. Your ₹100 welcome reward will be added after your first order is placed.");
   setEnteredCode("");router.refresh();
  }
- async function share(){
-  const shareData={title:"Haat Bazaar",text:"Join me on Haat Bazaar and shop from your local market. Use my referral link:",url:referralLink};
-  try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(referralLink);setMessage("Your referral link has been copied.");}}catch(error){if(error instanceof Error&&error.name!=="AbortError")setMessage("Could not share the link. Please copy it manually.");}
- }
+
  return <section className="mt-5 rounded-2xl border bg-white p-6">
   <div className="flex flex-wrap items-start justify-between gap-4">
    <div><p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Haat Bazaar Coins</p><h2 className="mt-1 text-3xl font-bold text-[#174c38]">₹{balance.toFixed(2)}</h2><p className="mt-1 text-sm text-stone-500">Your available wallet balance</p></div>
@@ -32,7 +30,7 @@ export default function ReferralPanel({code,balance,referralCount,referralLink}:
   <div className="mt-5 rounded-xl border border-[#dce8dc] bg-[#f7fbf6] p-4">
    <h3 className="font-bold text-[#174c38]">Invite a friend. You both get ₹100.</h3>
    <p className="mt-1 text-sm text-stone-600">Share your referral link. When your friend places their first order, ₹100 Haat Bazaar Coins are added to both wallets.</p>
-   <div className="mt-3 flex flex-wrap items-center gap-2"><code className="min-w-0 flex-1 break-all rounded-lg bg-white px-3 py-2 text-xs">{code}</code><button type="button" onClick={share} className="rounded-lg bg-[#174c38] px-4 py-2 text-sm font-semibold text-white">Share referral link</button></div>
+   <div className="mt-3 flex flex-wrap items-center gap-2"><code className="min-w-0 flex-1 break-all rounded-lg bg-white px-3 py-2 text-xs">{code}</code><ReferralShareButton code={code} label="Share referral link" className="rounded-lg bg-[#174c38] px-4 py-2 text-sm font-semibold text-white"/></div>
    <p className="mt-2 break-all text-xs text-stone-500">{referralLink}</p>
   </div>
   <form onSubmit={applyCode} className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
