@@ -115,3 +115,14 @@ export async function updateAdminPrescriptionStatus(formData:FormData){
  const {error}=await (s as any).rpc("set_prescription_status",{p_order_id:orderId,p_status:status,p_note:note||null});
  if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/orders");
 }
+
+
+export async function cancelOrder(formData:FormData){
+ const s=await adminClient();
+ const orderId=value(formData,"orderId"),note=value(formData,"note");
+ if(value(formData,"customerContacted")!=="true")throw new Error("Call the customer before cancelling this order.");
+ if(!orderId||note.length<5)throw new Error("Enter the customer contact and cancellation reason.");
+ const {error}=await s.rpc("admin_cancel_order",{p_order_id:orderId,p_note:note});
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/orders");revalidatePath("/");
+}
