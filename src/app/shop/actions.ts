@@ -158,3 +158,34 @@ export async function updateShopProfile(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/shop");revalidatePath("/");
 }
+
+export async function uploadShopImage(formData:FormData){
+ const {supabase}=await signedInClient();const shopId=field(formData,"shopId");const file=formData.get("image");
+ if(!(file instanceof File)||!file.size||file.size>2*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Shop image must be JPG, PNG or WebP and at most 2 MB.");
+ const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();
+ const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
+ if(memberError||!membership||memberShop?.status!=="approved")throw new Error("Only an approved shop member can upload this image.");
+ const path=`${shopId}/shop-${Date.now()}.${file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg"}`;
+ const {error:uploadError}=await supabase.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});
+ if(uploadError)throw new Error(uploadError.message);
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (supabase as any).from("shops").update({image_path:path}).eq("id",shopId);
+ if(error)throw new Error(error.message);
+ revalidatePath("/shop");revalidatePath("/");
+}
+export async function uploadProductImage(formData:FormData){
+ const {supabase}=await signedInClient();const shopId=field(formData,"shopId"),listingId=field(formData,"listingId"),file=formData.get("image");
+ if(!(file instanceof File)||!file.size||file.size>1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Product image must be JPG, PNG or WebP and at most 1 MB.");
+ const {data:membership,error:memberError}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();
+ const memberShop=Array.isArray(membership?.shops)?membership.shops[0]:membership?.shops;
+ if(memberError||!membership||memberShop?.status!=="approved")throw new Error("Only an approved shop member can upload product images.");
+ const {data:listing,error:listingError}=await supabase.from("shop_listings").select("id").eq("id",listingId).eq("shop_id",shopId).maybeSingle();
+ if(listingError||!listing)throw new Error("Product listing not found.");
+ const path=`${shopId}/products/${listingId}-${Date.now()}.${file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg"}`;
+ const {error:uploadError}=await supabase.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});
+ if(uploadError)throw new Error(uploadError.message);
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (supabase as any).from("shop_listings").update({image_path:path}).eq("id",listingId).eq("shop_id",shopId);
+ if(error)throw new Error(error.message);
+ revalidatePath("/shop");revalidatePath("/");
+}
