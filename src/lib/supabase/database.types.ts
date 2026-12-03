@@ -989,6 +989,10 @@ export type Database = {
         Args: { p_order_id: string; p_partner_id: string }
         Returns: string
       }
+      admin_cancel_order: {
+        Args: { p_order_id: string; p_note?: string | null }
+        Returns: undefined
+      }
       admin_create_catalogue_product: {
         Args: {
           p_category_id?: string
