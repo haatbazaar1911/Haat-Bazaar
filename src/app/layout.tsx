@@ -8,7 +8,8 @@ export const metadata: Metadata = {
   description: "Apne local bazaar se rozmarra ki zarooratein ghar tak.",
   applicationName: "Haat Bazaar",
   manifest: "/manifest.webmanifest",
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
+  icons: { icon: [{ url: "/icon.svg?v=2", type: "image/svg+xml" }] },
+  openGraph: { title: "Haat Bazaar | Apne Bazaar Se, Apne Ghar Tak", description: "Invite a friend to Haat Bazaar. You both get ₹100 Haat Bazaar Coins after their first order.", siteName: "Haat Bazaar", type: "website" },
 };
 
 export const viewport: Viewport = {
