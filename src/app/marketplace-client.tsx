@@ -17,7 +17,7 @@ const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्य�
 
 type Category={id:string;icon:string;names:Record<string,string>};
 type MedicalShop={id:string;name:string;phone:string|null;address:string|null;village:string;marketId:string;doctorVisit:boolean};
-export default function MarketplaceClient({markets,products,categories,medicalShops,savedAddresses}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[];savedAddresses:SavedAddress[];userEmail:string|null;userName:string}) {
+export default function MarketplaceClient({markets,products,categories,medicalShops,savedAddresses,userEmail}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[];savedAddresses:SavedAddress[];userEmail:string|null;userName:string}) {
  const router=useRouter();
  const hydrated=useRef(false);
  const [marketId,setMarketId]=useState(markets.find(m=>m.village.toLocaleLowerCase()==="rampur")?.id??markets[0]?.id??"");
