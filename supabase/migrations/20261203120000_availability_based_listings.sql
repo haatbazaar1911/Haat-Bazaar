@@ -151,3 +151,39 @@ create or replace function public.admin_assign_shop_member(p_shop_id uuid,p_user
 returns void language sql set search_path to ''
 as $function$ select private.admin_assign_shop_member(p_shop_id,p_user_id,p_membership_role) $function$;
 grant execute on function public.admin_assign_shop_member(uuid,uuid,text) to authenticated;
+
+-- Enforce availability-only inventory model consistently for all checkout paths.
+create or replace function private.is_valid_medical_shop(p_shop_id uuid,p_market_id uuid)
+returns boolean language sql stable security definer set search_path to ''
+as $function$
+ select exists(select 1 from public.shops s where s.id=p_shop_id and s.market_id=p_market_id
+  and s.is_medical_shop and s.doctor_visit_available and s.status='approved')
+$function$;
+grant execute on function private.is_valid_medical_shop(uuid,uuid) to authenticated;
+drop policy if exists "Customers create their own medical visit requests" on public.medical_visit_requests;
+create policy "Customers create their own medical visit requests" on public.medical_visit_requests
+for insert to authenticated with check (customer_id=(select auth.uid()) and private.is_valid_medical_shop(shop_id,market_id));
+
+drop policy if exists "shop members update non-suspended listings" on public.shop_listings;
+create policy "shop members update their own listings" on public.shop_listings
+for update to authenticated using ((select is_admin()) or (select is_shop_member(shop_listings.shop_id)))
+with check ((select is_admin()) or (select is_shop_member(shop_listings.shop_id)));
+
+create or replace function private.admin_assign_shop_member(p_shop_id uuid,p_user_id uuid,p_membership_role text default 'owner')
+returns void language plpgsql security definer set search_path to ''
+as $function$
+begin
+ if not public.is_admin() then raise exception 'Administrator access required' using errcode='42501'; end if;
+ if p_membership_role not in ('owner','manager','staff') then raise exception 'Invalid membership role'; end if;
+ if not exists(select 1 from public.shops where id=p_shop_id) then raise exception 'Shop not found'; end if;
+ if not exists(select 1 from public.profiles where id=p_user_id) then raise exception 'User profile not found'; end if;
+ insert into public.shop_members(shop_id,user_id,membership_role) values(p_shop_id,p_user_id,p_membership_role)
+ on conflict(shop_id,user_id) do update set membership_role=excluded.membership_role;
+ insert into public.admin_audit_logs(admin_id,action,entity_type,entity_id,after_data)
+ values(auth.uid(),'shop_member_assigned','shop',p_shop_id,jsonb_build_object('user_id',p_user_id,'membership_role',p_membership_role));
+end;
+$function$;
+create or replace function public.admin_assign_shop_member(p_shop_id uuid,p_user_id uuid,p_membership_role text default 'owner')
+returns void language sql set search_path to ''
+as $function$ select private.admin_assign_shop_member(p_shop_id,p_user_id,p_membership_role) $function$;
+grant execute on function public.admin_assign_shop_member(uuid,uuid,text) to authenticated;
