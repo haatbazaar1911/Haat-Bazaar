@@ -18,7 +18,7 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [locale,setLocale]=useState<"hi"|"en"|"bho">("hi");
-  useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="en"||saved==="bho"||saved==="hi")setLocale(saved);},[]);
+  useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="en"||saved==="bho"||saved==="hi")requestAnimationFrame(()=>setLocale(saved));},[]);
   const t=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
 
   async function sendOtp(event: FormEvent<HTMLFormElement>) {
