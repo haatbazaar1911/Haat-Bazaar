@@ -5,34 +5,43 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [{ data: markets }, { data: rows, error }] = await Promise.all([
-    supabase.from("markets").select("id,name,district,village").eq("is_active", true).order("district"),
+  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }] = await Promise.all([
+    supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
     supabase.from("catalogue_products").select(
-      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,shops(id,name,market_id,status,is_open))",
+      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,shops(id,name,market_id,status,is_open))",
     ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
+    supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").is("parent_id",null).eq("is_active",true).order("sort_order"),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").order("name"),
   ]);
 
   const mapped = (rows ?? []).map((product) => {
     const translations = product.product_translations ?? [];
     const hindi = translations.find((translation) => translation.locale === "hi");
     const english = translations.find((translation) => translation.locale === "en");
+    const bhojpuri = translations.find((translation) => translation.locale === "bho");
     const categoryTranslations = product.categories?.category_translations ?? [];
     const hindiCategory = categoryTranslations.find((translation) => translation.locale === "hi");
+    const englishCategory = categoryTranslations.find((translation) => translation.locale === "en");
+    const bhojpuriCategory = categoryTranslations.find((translation) => translation.locale === "bho");
     const listings = (product.shop_listings ?? []).filter((listing) =>
       listing.status === "active" &&
       listing.is_available &&
-      listing.stock_quantity > 0 &&
       listing.shops?.status === "approved" &&
       listing.shops.is_open
     );
 
     return {
       id: product.id,
+      categoryId: product.categories?.parent_id ?? product.category_id ?? "",
       name: hindi?.name ?? english?.name ?? "सामान",
       en: english?.name ?? "",
+      bho: bhojpuri?.name ?? hindi?.name ?? english?.name ?? "",
       unit: product.default_unit,
       searchTerms: translations.flatMap((translation) => [translation.name, ...translation.search_aliases]),
       category: hindiCategory?.name ?? categoryTranslations[0]?.name ?? "अन्य",
+      categoryEn: englishCategory?.name ?? "Other",
+      categoryBho: bhojpuriCategory?.name ?? hindiCategory?.name ?? "अन्य",
       shops: listings.map((listing) => ({
         id: listing.shops!.id,
         listingId: listing.id,
@@ -40,7 +49,6 @@ export default async function HomePage() {
         price: Number(listing.price),
         unit: listing.unit,
         available: listing.is_available,
-        stock: Number(listing.stock_quantity),
         marketId: listing.shops!.market_id,
       })),
     };
@@ -50,5 +58,9 @@ export default async function HomePage() {
     console.error("Marketplace catalogue query failed:", error.message);
   }
 
-  return <MarketplaceClient markets={markets ?? []} products={mapped} />;
+  if (medicalError) console.error("Medical directory query failed:", medicalError.message);
+  const mappedCategories=(categories??[]).map(category=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map(t=>[t.locale,t.name])) as Record<string,string>}));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));
+  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} />;
 }

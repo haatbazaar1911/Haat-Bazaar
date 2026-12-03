@@ -41,3 +41,108 @@
 .service-orders{grid-column:1/-1;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .service-orders a{margin-left:auto;color:var(--green);font-size:11px;font-weight:700;text-decoration:none}
 @media(max-width:760px){.trust-strip{grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}.trust-strip>div{padding:7px 9px}.trust-strip>div:nth-child(2){border-right:0}.trust-strip>div:nth-child(3),.trust-strip>div:nth-child(4){border-top:1px solid var(--line);padding-top:12px}.market-banner{align-items:flex-start;flex-direction:column;padding:18px}.merchant-cta{width:100%;text-align:center}.promo-card{align-items:flex-start;padding:16px}.promo-card>span{width:50px;height:50px;font-size:27px}.shop-card-grid{grid-template-columns:repeat(2,1fr)}.directory-shop-card{padding:13px}.service-orders{display:flex;flex-wrap:wrap;align-items:center}.service-orders a{margin-left:0}}
+
+
+/* Recording-inspired Haat Bazaar visual system */
+:root{--cream:#f8f6ed;--green:#176b43;--green2:#28764f;--ink:#21372c;--muted:#777d73;--line:#e7e2d5;--orange:#b07a3e}
+body{background:#f8f6ed;color:#21372c;font-family:Inter,Arial,"Noto Sans Devanagari",sans-serif}
+.topbar{background:rgba(250,249,243,.97);border-bottom:1px solid #e7e2d5;box-shadow:0 3px 16px rgba(34,57,41,.035)}
+.nav-inner{gap:14px}
+.brand{min-width:205px;color:#1c2f25;font-size:20px}
+.brand-mark{width:48px;height:48px;border-radius:15px;background:#176b43;font-size:25px}
+.market-pill,.language-pill{min-height:46px;border:1px solid #e5dfd1;border-radius:16px;background:#faf8ef;padding:8px 14px;color:#24553b}
+.language-pill{display:flex;align-items:center;gap:9px;white-space:nowrap;font:inherit;cursor:pointer}
+.language-pill span{font-size:19px}.language-pill b{font-size:13px}
+.hero{margin-top:16px;margin-bottom:24px;padding:0;display:block}
+.hero-copy{padding:24px 26px;border:1px solid #e7e2d5;border-radius:22px;background:linear-gradient(110deg,#174b35,#315b3e 65%,#6c6043);color:white;box-shadow:0 8px 24px rgba(33,55,44,.07)}
+.hero-copy .eyebrow{color:#f2d7a6}
+.hero-copy h1{margin:8px 0 9px;color:white;font-size:clamp(25px,4vw,38px);line-height:1.2}
+.hero-copy h1 em{color:#e9d7aa;font-style:normal}
+.hero-copy p{max-width:680px;margin:0;color:#e8eee6;font-size:14px;line-height:1.65}
+.hero-art{display:none}
+.searchbar{max-width:680px;margin-top:18px;background:#fffdf8;border:1px solid #e7e2d5;border-radius:15px}
+.searchbar input{color:#21372c}
+.searchbar button,.login-button{background:#176b43}
+.trust-strip{background:#eef4e8;border-color:#e1e9d9;border-radius:18px}
+.trust-strip b{color:#245a3c}
+.market-banner{background:#fffdf8;border:1px solid #e7e2d5;border-radius:20px;box-shadow:0 4px 18px rgba(33,55,44,.035)}
+.merchant-cta{background:#176b43;border-radius:13px}
+.promo-section{padding-block:18px 12px}
+.promo-card{background:#fffdf8;border:1px solid #e7e2d5;border-radius:20px;min-height:125px}
+.promo-card>span{background:#edf4e7}
+.section-heading h2,.promo-heading h2{color:#24563c}
+.shop-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.directory-shop-card,.product-card{background:#fffdf8;border:1px solid #e7e2d5;border-radius:20px;box-shadow:0 3px 15px rgba(33,55,44,.025)}
+.directory-shop-card{padding:19px}
+.shop-card-icon{background:#f4f0e5}
+.category-grid{display:flex;gap:10px;overflow-x:auto;padding:5px 1px 12px;scrollbar-width:thin}
+.category-card{flex:0 0 auto;min-width:95px;border:1px solid #e7e2d5;border-radius:15px;background:#fffdf8}
+.category-active{background:#eaf2e6;border-color:#a8c5a9}
+.product-card{overflow:hidden}
+.product-visual{background:linear-gradient(135deg,#eff4e6,#f9f5e8)}
+.service-strip>div{border-color:#e7e2d5}
+.footer{background:#174b35}.footer-inner{color:#f5f3e9}
+.modal-backdrop{background:rgba(20,39,27,.48)}
+.choice-modal,.cart-modal{border:1px solid #e7e2d5;border-radius:22px;background:#fffdf8}
+.checkout-button{background:#176b43}
+.shop-portal{padding:22px 16px 48px!important;background:#f8f6ed!important;color:#21372c}
+.shop-portal>div{max-width:850px!important}
+.shop-portal header{margin-top:22px!important;padding:24px;border:1px solid #e7e2d5;border-radius:22px;background:#fffdf8}
+.shop-portal header h1{font-size:clamp(28px,4vw,38px);line-height:1.15;color:#24563c}
+.shop-portal section{border-radius:22px}
+.shop-portal article,.shop-portal form{border-color:#e7e2d5!important}
+.shop-portal input,.shop-portal select,.shop-portal textarea{border-color:#e5dfd1!important;border-radius:13px!important;background:#fffdf8}
+.shop-portal button{border-radius:13px}
+.shop-portal .bg-white{background:#fffdf8!important}
+.shop-portal .bg-emerald-50{background:#edf5e9!important}
+.shop-portal .text-emerald-800{color:#24563c!important}
+@media(max-width:760px){
+ .container{width:calc(100% - 28px)}
+ .nav-inner{height:auto;min-height:74px;flex-wrap:wrap;gap:8px;padding-block:10px}
+ .brand{flex:1 1 100%;min-width:0}
+ .market-wrap{flex:1}
+ .market-pill,.language-pill{min-height:42px}
+ .market-pill{width:100%;justify-content:center}
+ .language-pill{flex:0 0 auto;width:auto}
+ .desktop-nav{display:none}
+ .login-button{padding:10px 12px}
+ .hero{margin-top:12px}
+ .hero-copy{padding:20px 18px;border-radius:19px}
+ .hero-copy h1{font-size:27px}
+ .hero-copy p{font-size:13px}
+ .trust-strip{margin-block:12px 20px}
+ .market-banner{margin-block:14px;padding:18px}
+ .promo-heading h2{font-size:19px}
+ .promo-card{align-items:flex-start;padding:16px}
+ .shop-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .directory-shop-card{padding:14px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product-card{border-radius:17px}
+ .product-info{padding:12px}
+ .product-info h3{font-size:14px}
+ .product-visual{min-height:94px}
+ .service-strip{padding-bottom:20px}
+ .shop-portal{padding:12px 12px 36px!important}
+ .shop-portal header{padding:20px;margin-top:16px!important}
+ .shop-portal header h1{font-size:29px}
+}
+
+.language-wrap{position:relative}.language-menu{position:absolute;z-index:70;right:0;top:calc(100% + 9px);width:220px;padding:10px;border:1px solid #e7e2d5;border-radius:16px;background:#fffdf8;box-shadow:0 16px 38px #203b2b20}.language-menu>p{margin:5px 8px 9px;color:#777d73;font-size:11px;font-weight:700}.language-menu button{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;padding:10px;border:0;border-radius:10px;background:transparent;text-align:left;color:#21372c}.language-menu button:hover,.language-menu button.selected-language{background:#edf4e8}.language-menu button b{font-size:13px}.language-menu button small{grid-column:1;color:#777d73;font-size:10px}.language-menu button span{grid-column:2;grid-row:1/3;align-self:center;color:#176b43;font-weight:800}
+
+
+/* Prominent medical assistance entry point */
+.medical-feature{margin-top:24px;margin-bottom:24px}
+.medical-feature-trigger{width:100%;display:flex;align-items:center;gap:18px;text-align:left;padding:20px 24px;border:1px solid #b7d5c1;border-radius:24px;background:linear-gradient(110deg,#e5f4e9,#fff8e8);box-shadow:0 12px 30px rgba(23,76,56,.09);color:#174c38}
+.medical-feature-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:20px;background:#174c38;color:white;flex:none}
+.medical-feature-copy{display:grid;gap:4px;flex:1}.medical-feature-copy small{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a66b36}.medical-feature-copy b{font-size:23px}.medical-feature-copy em{font-size:13px;font-style:normal;color:#53665a}.medical-feature-arrow{font-size:28px;font-weight:700}
+.medical-overlay{position:fixed;inset:0;z-index:100;background:rgba(13,30,22,.58);display:grid;place-items:center;padding:16px}
+.medical-dialog{position:relative;width:min(620px,100%);max-height:88vh;overflow:auto;border-radius:26px;background:#fffdf8;padding:28px;box-shadow:0 30px 90px rgba(0,0,0,.25)}
+.medical-close{position:absolute;right:18px;top:18px;border:0;background:#edf2ed;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;color:#174c38}
+.medical-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a66b36}.medical-dialog h2{font-size:25px;font-weight:800;color:#174c38;margin:10px 48px 5px 0}.medical-dialog>p{font-size:13px;color:#68776c}
+.medical-shop-list{display:grid;gap:12px;margin-top:20px}.medical-shop-card{border:1px solid #e4e9df;border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center;justify-content:space-between}.medical-shop-card>div:first-child{display:grid;gap:5px}.medical-shop-card b{color:#174c38}.medical-shop-card small{color:#68776c}.doctor-available{font-size:11px;color:#1b7a4b;font-weight:700}.medical-actions{display:flex;flex-wrap:wrap;gap:8px}.medical-actions a{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:10px 12px;background:#174c38;color:white;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}.medical-actions a.whatsapp-action{background:#16864b}.medical-empty{padding:24px;border:1px dashed #c8d5c9;border-radius:16px;text-align:center;color:#68776c;font-size:14px}
+.medical-safety{margin-top:16px;padding:12px;border-radius:12px;background:#f5f2e8;color:#6a604e;font-size:11px;line-height:1.5}.medical-dismiss{width:100%;margin-top:12px;border:1px solid #d7dfd4;border-radius:12px;padding:12px;color:#174c38;font-weight:700}
+@media(max-width:640px){.medical-feature-trigger{padding:16px;gap:12px}.medical-feature-icon{width:52px;height:52px}.medical-feature-copy b{font-size:19px}.medical-feature-copy em{font-size:12px}.medical-dialog{padding:22px 16px}.medical-shop-card{align-items:flex-start;flex-direction:column}.medical-actions{width:100%}.medical-actions a{flex:1;justify-content:center}}
+
+
+.medical-actions button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 12px;background:#16864b;color:white;font-size:12px;font-weight:700;white-space:nowrap}
+.visit-request{margin-top:16px;padding:16px;border:1px solid #dce8dc;border-radius:16px;background:#f7fbf6}.visit-request h3{font-size:15px;font-weight:800;color:#174c38;margin-bottom:10px}.visit-request form{display:grid;gap:9px}.visit-request input,.visit-request textarea{width:100%;border:1px solid #d8e0d5;border-radius:10px;background:white;padding:11px;font:inherit;font-size:13px}.visit-request textarea{min-height:76px;resize:vertical}.visit-request form button{border:0;border-radius:10px;background:#174c38;color:white;padding:12px;font-size:13px;font-weight:800}.visit-request form button:disabled{opacity:.6}.visit-success{color:#167346;font-size:13px;font-weight:700}.visit-error{color:#b42318;font-size:12px;margin-top:8px}

@@ -6,7 +6,17 @@ function value(data:FormData,key:string){return String(data.get(key)??"").trim()
 async function adminClient(){const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login");if(user.app_metadata?.role!=="admin")redirect("/");return supabase;}
 export async function reviewShop(formData:FormData){const s=await adminClient();const id=value(formData,"shopId"),decision=value(formData,"decision");if(!id||!["approved","rejected","suspended","pending"].includes(decision))throw new Error("Invalid shop review.");const {error}=await s.rpc("admin_review_shop",{target_shop:id,decision:decision as "approved"|"rejected"|"suspended"|"pending",review_note:undefined});if(error)throw new Error(error.message);revalidatePath("/admin");}
 export async function reviewProductSubmission(formData:FormData){const s=await adminClient();const id=value(formData,"submissionId"),decision=value(formData,"decision");if(!id||!["approved","rejected"].includes(decision))throw new Error("Invalid product review.");const {error}=await s.rpc("admin_review_product_submission",{target_submission:id,decision:decision as "approved"|"rejected",review_note:undefined});if(error)throw new Error(error.message);revalidatePath("/admin");}
-export async function createMarket(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_create_market",{p_name:value(formData,"name"),p_district:value(formData,"district"),p_village:value(formData,"village")});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");}
+export async function createMarket(formData:FormData){
+ const s=await adminClient();
+ const en=value(formData,"name_en"),hi=value(formData,"name_hi"),bho=value(formData,"name_bho"),district=value(formData,"district"),village=value(formData,"village");
+ if(!en||!hi||!bho||!district||!village)throw new Error("Fill all market translations and location.");
+ const slug=(village+"-"+district).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const {data,error}=await s.from("markets").insert({name:en,district,village,slug,is_active:false}).select("id").single();
+ if(error)throw new Error(error.message);
+ const {error:translationError}=await s.from("market_translations").insert([{market_id:data.id,locale:"en",name:en},{market_id:data.id,locale:"hi",name:hi},{market_id:data.id,locale:"bho",name:bho}]);
+ if(translationError)throw new Error(translationError.message);
+ revalidatePath("/admin");revalidatePath("/shop");
+}
 export async function createCatalogueProduct(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_create_catalogue_product",{p_name:value(formData,"name"),p_locale:value(formData,"locale")||"hi",p_unit:value(formData,"unit")||"kg",p_category_id:value(formData,"categoryId")||undefined,p_description:value(formData,"description")||undefined});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/");}
 export async function setProfileRole(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_set_profile_role",{p_user_id:value(formData,"userId"),p_role:value(formData,"role")});if(error)throw new Error(error.message);revalidatePath("/admin");}
 export async function assignDelivery(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_assign_delivery",{p_order_id:value(formData,"orderId"),p_partner_id:value(formData,"partnerId")});if(error)throw new Error(error.message);revalidatePath("/admin");}
@@ -41,4 +51,52 @@ export async function setMarketDeliveryCoverage(formData:FormData){
  });
  if(error) throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
+}
+
+export async function createShop(formData:FormData){
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const s:any=await adminClient();
+ const name=value(formData,"name"),marketId=value(formData,"marketId"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
+ if(!name||!marketId)throw new Error("Shop name and market are required.");
+ if(isMedicalShop&&!phone)throw new Error("Medical shop phone number is required.");
+ const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Date.now();
+ const {error}=await s.from("shops").insert({name,market_id:marketId,slug,owner_name:ownerName||null,phone:phone||null,is_medical_shop:isMedicalShop,doctor_visit_available:isMedicalShop&&doctorVisitAvailable,status:"pending",is_open:false});
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/shop");
+}
+
+export async function updateMedicalVisitRequest(formData:FormData){
+ const s=await adminClient();
+ const id=value(formData,"requestId"),status=value(formData,"status");
+ if(!id||!["requested","accepted","declined","completed","cancelled"].includes(status))throw new Error("Invalid medical visit request status.");
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (s as any).from("medical_visit_requests").update({status}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");
+}
+export async function updateAdminListing(formData:FormData){
+ const s=await adminClient();
+ const id=value(formData,"listingId"),price=Number(value(formData,"price")),unit=value(formData,"unit");
+ if(!id||!Number.isFinite(price)||price<0||!unit||unit.length>32)throw new Error("Enter a valid listing price and unit.");
+ const {error}=await s.from("shop_listings").update({price,unit}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");
+}
+export async function updateAdminShop(formData:FormData){
+ const s=await adminClient();
+ const id=value(formData,"shopId"),name=value(formData,"name"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),address=value(formData,"address"),description=value(formData,"description"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
+ if(!id||name.length<2||ownerName.length<2||phone.replace(/\\D/g,"").length<10||address.length<3)throw new Error("Enter complete shop details.");
+ if(isMedicalShop&&!phone)throw new Error("Medical shops must have a contact phone number.");
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (s as any).from("shops").update({name,owner_name:ownerName,phone,address,description:description||null,is_medical_shop:isMedicalShop,doctor_visit_available:isMedicalShop&&doctorVisitAvailable,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
+}
+
+export async function assignShopMember(formData:FormData){
+ const s=await adminClient();
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (s as any).rpc("admin_assign_shop_member",{p_shop_id:value(formData,"shopId"),p_user_id:value(formData,"userId"),p_membership_role:value(formData,"membershipRole")||"owner"});
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/shop");
 }
