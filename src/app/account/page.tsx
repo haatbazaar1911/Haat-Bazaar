@@ -28,7 +28,7 @@ export default async function AccountPage() {
   return (
     <main className="min-h-screen bg-[#f5f3ec] p-5 sm:p-8">
       <div className="mx-auto max-w-3xl">
-        <div className="flex items-center justify-between gap-3"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link><form action={logout}><button className="rounded-lg bg-[#174c38] px-4 py-2 text-sm font-semibold text-white">Logout</button></form></div>
+        <div className="flex items-center justify-between gap-3"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link></div><div className="mt-4 flex justify-end"><form action={logout}><button className="rounded-lg bg-[#174c38] px-5 py-2.5 text-sm font-semibold text-white shadow-sm">Logout</button></form></div>
         <section className="mt-6 rounded-2xl border bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="grid h-14 w-14 place-items-center rounded-full bg-[#e7f1e9] text-[#174c38] text-xl font-bold">{String(name).slice(0,1).toUpperCase()}</div>
