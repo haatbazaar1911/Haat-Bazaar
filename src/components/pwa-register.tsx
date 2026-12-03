@@ -11,26 +11,45 @@ export default function PwaRegister() {
   const [ios, setIos] = useState(false);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error: unknown) => {
-        console.error("Haat Bazaar offline support could not be registered:", error);
-      });
-    }
+    let cancelled = false;
+    let timer: number | undefined;
+    let serviceWorkerReady = false;
+    let pendingPrompt: InstallPromptEvent | null = null;
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    let timer: number | undefined;
+
+    const revealInstallHelp = () => {
+      if (cancelled || standalone || sessionStorage.getItem("haat-install-dismissed")) return;
+      setIos(isIos);
+      setShow(true);
+    };
+
+    // Register and wait for an active controller before suggesting installation.
+    // This prevents users installing an app whose first launch has no worker yet.
+    const ready = "serviceWorker" in navigator && process.env.NODE_ENV === "production"
+      ? navigator.serviceWorker.register("/sw.js", { scope: "/" })
+          .then(() => navigator.serviceWorker.ready)
+          .then(() => { serviceWorkerReady = true; if (pendingPrompt) setInstallEvent(pendingPrompt); })
+          .catch((error: unknown) => console.error("Haat Bazaar service worker could not become ready:", error))
+      : Promise.resolve();
+
     if (!standalone && !sessionStorage.getItem("haat-install-dismissed")) {
-      timer = window.setTimeout(() => { setIos(isIos); setShow(true); }, 1800);
+      void ready.finally(() => {
+        if (cancelled) return;
+        timer = window.setTimeout(revealInstallHelp, 1800);
+      });
     }
+
     const onPrompt = (event: Event) => {
       event.preventDefault();
-      setInstallEvent(event as InstallPromptEvent);
-      setShow(true);
+      pendingPrompt = event as InstallPromptEvent;
+      if (serviceWorkerReady) setInstallEvent(pendingPrompt);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     const onInstalled = () => { setShow(false); setInstallEvent(null); };
     window.addEventListener("appinstalled", onInstalled);
     return () => {
+      cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
