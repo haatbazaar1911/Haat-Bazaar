@@ -14,6 +14,8 @@ type ShopOption={id:string;listingId:string;name:string;price:number;unit:string
 type Product={id:string;categoryId:string;name:string;en:string;bho?:string;unit:string;category:string;categoryEn?:string;categoryBho?:string;searchTerms:string[];shops:ShopOption[]};
 type CartLine={product:Product;shop:ShopOption;quantity:number};
 type SavedAddress={id:string;label:string;recipient_name:string;phone:string;district:string;village:string;market_id:string|null;address_line:string;landmark:string|null;is_default:boolean};
+type WalletRpcClient={rpc:(name:string)=>Promise<{data:{wallet_balance?:number}|{wallet_balance?:number}[]|null;error:unknown}>};
+type CheckoutRpcClient={rpc:(name:string,args:Record<string,unknown>)=>Promise<{data:string|null;error:{message:string}|null}>};
 const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्याज|onion/i.test(name)?"🧅":/टमाटर|tomato/i.test(name)?"🍅":/चावल|rice/i.test(name)?"🍚":/दूध|milk/i.test(name)?"🥛":/केला|banana/i.test(name)?"🍌":/आटा|flour/i.test(name)?"🌾":"🛒";
 
 type Category={id:string;icon:string;names:Record<string,string>};
@@ -46,8 +48,8 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
  const categoryName=(cat:Category)=>cat.names[locale]??cat.names.hi??cat.names.en??"Other";
  useEffect(()=>{let savedCart:CartLine[]=[];try{const saved=window.localStorage.getItem("haat-bazaar-cart");if(saved)savedCart=JSON.parse(saved) as CartLine[];}catch{}requestAnimationFrame(()=>{if(savedCart.length){setCart(savedCart);if(savedCart[0]?.shop.marketId)setMarketId(savedCart[0].shop.marketId);}hydrated.current=true;});},[]);
  useEffect(()=>{if(hydrated.current){try{window.localStorage.setItem("haat-bazaar-cart",JSON.stringify(cart));}catch{}}},[cart]);
- useEffect(()=>{const params=new URLSearchParams(window.location.search);const fromUrl=params.get("ref");if(fromUrl)window.localStorage.setItem("haat-bazaar-pending-referral",fromUrl);const pending=window.localStorage.getItem("haat-bazaar-pending-referral");if(userEmail&&pending){(createClient() as any).rpc("apply_referral_code",{p_code:pending}).then(({error}:any)=>{window.localStorage.removeItem("haat-bazaar-pending-referral");});}},[userEmail]);
- useEffect(()=>{if(cartOpen&&userEmail){(createClient() as any).rpc("get_my_wallet").then(({data,error}:any)=>{if(!error){const row=Array.isArray(data)?data[0]:data;setWalletBalance(Number(row?.wallet_balance??0));}});}},[cartOpen,userEmail]);
+ useEffect(()=>{const params=new URLSearchParams(window.location.search);const fromUrl=params.get("ref");if(fromUrl)window.localStorage.setItem("haat-bazaar-pending-referral",fromUrl);const pending=window.localStorage.getItem("haat-bazaar-pending-referral");if(userEmail&&pending){(createClient() as unknown as {rpc:(name:string,args:Record<string,unknown>)=>Promise<unknown>}).rpc("apply_referral_code",{p_code:pending}).then(()=>{window.localStorage.removeItem("haat-bazaar-pending-referral");});}},[userEmail]);
+ useEffect(()=>{if(cartOpen&&userEmail){(createClient() as unknown as WalletRpcClient).rpc("get_my_wallet").then(({data,error})=>{if(!error){const row=Array.isArray(data)?data[0]:data;setWalletBalance(Number(row?.wallet_balance??0));}});}},[cartOpen,userEmail]);
  const market=markets.find(m=>m.id===marketId);
  const marketLabel=(m:Market)=>m.market_translations?.find(t=>t.locale===locale)?.name??(locale==="hi"?(m.name==="Rampur Bazaar"?"रामपुर":m.name):m.name);
  const visibleProducts=useMemo(()=>products.map(p=>({...p,shops:p.shops.filter(s=>s.marketId===marketId&&s.available&&(!selectedShop||s.id===selectedShop))})).filter(p=>p.shops.length>0&&(category==="all"||p.categoryId===category)&&(!selectedShop||p.shops.some(s=>s.id===selectedShop))&&[p.name,p.en,...p.searchTerms,...p.shops.map(s=>s.name)].join(" ").toLowerCase().includes(search.toLowerCase())),[products,search,marketId,category,selectedShop]);
@@ -78,7 +80,7 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
     addressId=address.id;
    }
    if(!addressId)throw new Error(text("डिलीवरी पता चुनें।","Choose a delivery address.","डिलीवरी पता चुनीं।"));
-   const {data:checkoutId,error:checkoutError}=await (supabase as any).rpc("create_customer_checkout",{
+   const {data:checkoutId,error:checkoutError}=await (supabase as unknown as CheckoutRpcClient).rpc("create_customer_checkout",{
     p_market_id:marketId,p_address_id:addressId,p_items:cart.map(line=>({listing_id:line.shop.listingId,quantity:line.quantity,expected_price:line.shop.price})),p_customer_note:undefined,p_locale:locale,p_wallet_redeem:appliedWalletRedeem
    });
    if(checkoutError)throw checkoutError;
