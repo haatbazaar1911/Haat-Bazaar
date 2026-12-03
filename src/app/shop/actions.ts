@@ -36,7 +36,7 @@ export async function uploadListingImage(formData:FormData){
  const path=`${shopId}/products/${listingId}-${Date.now()}.${IMAGE_TYPES[file.type]}`;
  const {error:uploadError}=await supabase.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false});
  if(uploadError)throw new Error(uploadError.message);
- const {error}=await supabase.from("shop_listings").update({image_path:path}).eq("id",listingId).eq("shop_id",shopId);
+ const {error}=await (supabase as any).from("shop_listings").update({image_path:path}).eq("id",listingId).eq("shop_id",shopId);
  if(error)throw new Error(error.message);
  revalidatePath("/shop");revalidatePath("/");
 }
