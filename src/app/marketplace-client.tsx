@@ -33,7 +33,7 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
  const [locale,setLocale]=useState<"hi"|"en"|"bho">("hi");
  const [languageOpen,setLanguageOpen]=useState(false);
  useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="hi"||saved==="en"||saved==="bho")requestAnimationFrame(()=>setLocale(saved));},[]);
- useEffect(()=>{window.localStorage.setItem("haat-bazaar-locale",locale);},[locale]);
+ useEffect(()=>{window.localStorage.setItem("haat-bazaar-locale",locale);document.cookie=`haat-bazaar-locale=${locale}; path=/; max-age=31536000; samesite=lax`;},[locale]);
  const languageName=locale==="hi"?"हिन्दी":locale==="bho"?"भोजपुरी":"English";
  const text=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
  const categoryName=(cat:Category)=>cat.names[locale]??cat.names.hi??cat.names.en??"Other";
