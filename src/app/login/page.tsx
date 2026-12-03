@@ -79,10 +79,15 @@ export default function LoginPage() {
         : await supabase.from("profiles").insert({ id: data.user.id, ...profilePayload });
       if (profileResult.error) throw profileResult.error;
 
+      // Route the verified owner directly to the protected admin dashboard.
+      // The server-side /admin guard still validates the signed app_metadata role.
       const requested = new URLSearchParams(window.location.search).get("next");
-      const destination = requested && requested.startsWith("/") && !requested.startsWith("//")
-        ? requested
-        : "/";
+      const isAdmin = data.user.app_metadata?.role === "admin";
+      const destination = isAdmin
+        ? "/admin"
+        : requested && requested.startsWith("/") && !requested.startsWith("//")
+          ? requested
+          : "/";
       router.replace(destination);
       router.refresh();
     } catch (err) {
