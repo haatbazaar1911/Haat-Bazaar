@@ -55,8 +55,9 @@ export async function setMarketDeliveryCoverage(formData:FormData){
 
 export async function createShop(formData:FormData){
  const s=await adminClient();
- const name=value(formData,"name"),marketId=value(formData,"marketId"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone");
+ const name=value(formData,"name"),marketId=value(formData,"marketId"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
  if(!name||!marketId)throw new Error("Shop name and market are required.");
+ if(isMedicalShop&&!phone)throw new Error("Medical shop phone number is required.");
  const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Date.now();
  const {error}=await s.from("shops").insert({name,market_id:marketId,slug,owner_name:ownerName||null,phone:phone||null,is_medical_shop:isMedicalShop,doctor_visit_available:isMedicalShop&&doctorVisitAvailable,status:"pending",is_open:false});
  if(error)throw new Error(error.message);
