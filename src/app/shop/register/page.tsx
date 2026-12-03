@@ -11,6 +11,8 @@ export default async function ShopRegistrationPage() {
   if (error || !user) redirect("/login?next=%2Fshop%2Fregister");
 
   const [{ data: memberships }, { data: markets }, { data: profile }] = await Promise.all([
+    // The generated Supabase types do not yet include the shop_members table.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("shop_members").select("shop_id").eq("user_id", user.id).limit(1),
     supabase.from("markets").select("id,name,district,village,is_active").order("district"),
     supabase.from("profiles").select("full_name,role").eq("id", user.id).maybeSingle(),
