@@ -5,7 +5,7 @@ import { reviewProductSubmission,reviewShop,createMarket,createCatalogueProduct,
 export const dynamic="force-dynamic";
 export default async function AdminLanding(){
  const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user)redirect("/login?next=%2Fadmin");if(user.app_metadata?.role!=="admin")redirect("/");
- const [{data:shops},{data:submissions},{data:markets},{data:coverageRows},{data:products},{data:profiles},{data:orders},{data:categories},{data:listings}]=await Promise.all([
+ const [{data:shops},{data:submissions},{data:markets},{data:coverageRows},{data:products},{data:profiles},{data:orders},{data:categories},{data:listings},{data:medicalRequests}]=await Promise.all([
   supabase.rpc("admin_list_shops"),
   supabase.from("product_submissions").select("id,name,locale,proposed_unit,status,created_at,shops(name)").eq("status","pending").order("created_at",{ascending:true}),
   supabase.from("markets").select("id,name,district,village,is_active").order("district"),
@@ -14,7 +14,8 @@ export default async function AdminLanding(){
   supabase.from("profiles").select("id,full_name,phone,role").order("created_at",{ascending:false}).limit(100),
   supabase.from("orders").select("id,checkout_id,shop_id,status,subtotal,created_at,shops(name),deliveries(status,partner_id)").order("created_at",{ascending:false}).limit(100),
   supabase.from("categories").select("id,category_translations(name,locale)").eq("is_active",true).order("sort_order"),
-  supabase.from("shop_listings").select("id,status,price,unit,stock_quantity,is_available,shops(name),catalogue_products(product_translations(name,locale))").order("created_at",{ascending:false}).limit(200)
+  supabase.from("shop_listings").select("id,status,price,unit,stock_quantity,is_available,shops(name),catalogue_products(product_translations(name,locale))").order("created_at",{ascending:false}).limit(200),
+  supabase.from("medical_visit_requests").select("id,patient_name,phone,preferred_date,notes,status,created_at,shops(name)").order("created_at",{ascending:false}).limit(100)
  ]);
  const partners=(profiles??[]).filter(p=>p.role==="delivery_partner");
  const coverageByMarket=new Map((coverageRows??[]).map(row=>[row.market_id,row]));
