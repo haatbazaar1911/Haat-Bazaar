@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }, { data: savedAddresses }, { data: profile }] = await Promise.all([
+  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }, { data: savedAddresses }, { data: profile }, { data: shopMemberships }] = await Promise.all([
     supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("catalogue_products").select(
@@ -18,6 +18,7 @@ export default async function HomePage() {
     (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available,image_path").eq("is_medical_shop",true).eq("status","approved").eq("is_open",true).order("name"),
     user ? (supabase as any).from("customer_addresses").select("id,label,recipient_name,phone,district,village,market_id,address_line,landmark,is_default").eq("customer_id",user.id).order("is_default",{ascending:false}).order("created_at",{ascending:false}) : Promise.resolve({data:[]}),
     user ? (supabase as any).from("profiles").select("referral_code").eq("id",user.id).maybeSingle() : Promise.resolve({data:null}),
+    user ? (supabase as any).from("shop_members").select("shop_id").eq("user_id", user.id).limit(1) : Promise.resolve({data:[]}),
   ]);
 
   const mapped = (rows ?? []).map((product:any) => {
@@ -69,5 +70,5 @@ export default async function HomePage() {
   const mappedCategories=(categories??[]).map((category:any)=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map((t:any)=>[t.locale,t.name])) as Record<string,string>}));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available,imageUrl:shop.image_path?supabase.storage.from("marketplace-images").getPublicUrl(shop.image_path).data.publicUrl:null}));
-  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} savedAddresses={savedAddresses ?? []} userEmail={user?.email ?? null} userName={String(user?.user_metadata?.full_name ?? "")} referralCode={profile?.referral_code ?? ""} />;
+  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} savedAddresses={savedAddresses ?? []} userEmail={user?.email ?? null} userName={String(user?.user_metadata?.full_name ?? "")} referralCode={profile?.referral_code ?? ""} isShopPartner={Boolean(shopMemberships?.length)} />;
 }
