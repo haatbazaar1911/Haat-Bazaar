@@ -22,6 +22,7 @@ export default async function AdminLanding(){
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (supabase as any).from("prescription_orders").select("id,shop_id,customer_name,phone,district,village,address_line,landmark,customer_note,quote_subtotal,delivery_charge,total_amount,status,prescription_path,created_at,shop_note,shops(name)").order("created_at",{ascending:false}).limit(100)
  ]);
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const prescriptionOrders=await Promise.all((prescriptions??[]).map(async(order:any)=>({...order,prescriptionUrl:order.prescription_path?(await supabase.storage.from("medical-prescriptions").createSignedUrl(order.prescription_path,3600)).data?.signedUrl??null:null})));
  const partners=(profiles??[]).filter(p=>p.role==="delivery_partner");
  const coverageByMarket=new Map((coverageRows??[]).map(row=>[row.market_id,row]));
