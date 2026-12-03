@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }] = await Promise.all([
+  const { data: { user } } = await supabase.auth.getUser();
+  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }, { data: savedAddresses }] = await Promise.all([
     supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("catalogue_products").select(
@@ -15,6 +16,7 @@ export default async function HomePage() {
     supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").is("parent_id",null).eq("is_active",true).order("sort_order"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available,image_path").eq("is_medical_shop",true).eq("status","approved").eq("is_open",true).order("name"),
+    user ? supabase.from("customer_addresses").select("id,label,recipient_name,phone,district,village,market_id,address_line,landmark,is_default").eq("customer_id",user.id).order("is_default",{ascending:false}).order("created_at",{ascending:false}) : Promise.resolve({data:[]}),
   ]);
 
   const mapped = (rows ?? []).map((product:any) => {
@@ -66,5 +68,5 @@ export default async function HomePage() {
   const mappedCategories=(categories??[]).map((category:any)=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map((t:any)=>[t.locale,t.name])) as Record<string,string>}));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available,imageUrl:shop.image_path?supabase.storage.from("marketplace-images").getPublicUrl(shop.image_path).data.publicUrl:null}));
-  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} />;
+  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} savedAddresses={savedAddresses ?? []} />;
 }
