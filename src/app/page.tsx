@@ -20,12 +20,12 @@ export default async function HomePage() {
   const mapped = (rows ?? []).map((product:any) => {
     const translations = product.product_translations ?? [];
     const hindi = translations.find((translation:any) => translation.locale === "hi");
-    const english = translations.find((translation) => translation.locale === "en");
-    const bhojpuri = translations.find((translation) => translation.locale === "bho");
+    const english = translations.find((translation:any) => translation.locale === "en");
+    const bhojpuri = translations.find((translation:any) => translation.locale === "bho");
     const categoryTranslations = product.categories?.category_translations ?? [];
     const hindiCategory = categoryTranslations.find((translation:any) => translation.locale === "hi");
-    const englishCategory = categoryTranslations.find((translation) => translation.locale === "en");
-    const bhojpuriCategory = categoryTranslations.find((translation) => translation.locale === "bho");
+    const englishCategory = categoryTranslations.find((translation:any) => translation.locale === "en");
+    const bhojpuriCategory = categoryTranslations.find((translation:any) => translation.locale === "bho");
     const listings = (product.shop_listings ?? []).filter((listing:any) =>
       listing.status === "active" &&
       listing.is_available &&
