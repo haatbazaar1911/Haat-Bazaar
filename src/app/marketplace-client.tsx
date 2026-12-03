@@ -33,9 +33,9 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
  const [error,setError]=useState("");
  const [checkoutDone,setCheckoutDone]=useState("");
  const [marketMenu,setMarketMenu]=useState(false);
- const [locale,setLocale]=useState<"hi"|"en"|"bho">("hi");
+ const [locale,setLocale]=useState<"hi"|"en"|"bho">("en");
  const [languageOpen,setLanguageOpen]=useState(false);
- useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="hi"||saved==="en"||saved==="bho")requestAnimationFrame(()=>setLocale(saved));},[]);
+ useEffect(()=>{const apply=()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="hi"||saved==="en"||saved==="bho")setLocale(saved);};apply();window.addEventListener("haat-bazaar-locale-change",apply);return()=>window.removeEventListener("haat-bazaar-locale-change",apply);},[]);
  useEffect(()=>{window.localStorage.setItem("haat-bazaar-locale",locale);document.cookie=`haat-bazaar-locale=${locale}; path=/; max-age=31536000; samesite=lax`;},[locale]);
  const languageName=locale==="hi"?"हिन्दी":locale==="bho"?"भोजपुरी":"English";
  const text=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
