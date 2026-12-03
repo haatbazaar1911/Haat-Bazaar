@@ -53,3 +53,37 @@ $$;
 
 revoke all on function public.create_customer_checkout(uuid,uuid,jsonb,text,text) from public;
 grant execute on function public.create_customer_checkout(uuid,uuid,jsonb,text,text) to authenticated;
+
+-- Allow the shop to hand packed orders to the delivery workflow.
+create or replace function private.shop_update_order(target_order uuid, next_status order_status, note text default null)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare current_order public.orders%rowtype;
+begin
+  if auth.uid() is null or not public.is_shop_member((select o.shop_id from public.orders o where o.id=target_order)) then
+    raise exception 'Shop membership required' using errcode = '42501';
+  end if;
+  select * into current_order from public.orders where id=target_order for update;
+  if not found then raise exception 'Order not found'; end if;
+  if not (
+    (current_order.status='pending' and next_status in ('accepted','rejected')) or
+    (current_order.status='accepted' and next_status='packing') or
+    (current_order.status='packing' and next_status='packed') or
+    (current_order.status='packed' and next_status='out_for_delivery')
+  ) then
+    raise exception 'Invalid order status transition';
+  end if;
+  update public.orders set status=next_status,shop_note=coalesce(note,shop_note),
+    accepted_at=case when next_status='accepted' then now() else accepted_at end,
+    packed_at=case when next_status='packed' then now() else packed_at end
+  where id=target_order;
+  insert into public.order_events(order_id,actor_id,event_type,from_status,to_status,note)
+  values(target_order,auth.uid(),'shop_status_change',current_order.status::text,next_status::text,note);
+end;
+$function$;
+
+revoke all on function private.shop_update_order(uuid,order_status,text) from public;
+grant execute on function private.shop_update_order(uuid,order_status,text) to authenticated;
