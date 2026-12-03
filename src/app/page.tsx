@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows }] = await Promise.all([
+  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }] = await Promise.all([
     supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
     supabase.from("catalogue_products").select(
       "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,shops(id,name,market_id,status,is_open))",
@@ -58,6 +58,7 @@ export default async function HomePage() {
     console.error("Marketplace catalogue query failed:", error.message);
   }
 
+  if (medicalError) console.error("Medical directory query failed:", medicalError.message);
   const mappedCategories=(categories??[]).map(category=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map(t=>[t.locale,t.name])) as Record<string,string>}));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));
