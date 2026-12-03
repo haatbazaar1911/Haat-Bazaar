@@ -60,6 +60,6 @@ export default async function HomePage() {
   }
 
   const mappedCategories=(categories??[]).map(category=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map(t=>[t.locale,t.name])) as Record<string,string>}));
-  const medicalShops=(medicalRows??[]).map(shop=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.markets?.village??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));
+  const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.markets?.village??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));
   return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} />;
 }
