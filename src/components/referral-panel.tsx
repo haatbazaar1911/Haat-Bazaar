@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -9,9 +9,9 @@ export default function ReferralPanel({code,balance,referralCount,referralLink}:
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
  const router=useRouter();
- async function applyCode(event:React.FormEvent<HTMLFormElement>){
+ async function applyCode(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setMessage("");
-  const {error}=await createClient().rpc("apply_referral_code",{p_code:enteredCode.trim()});
+  const {error}=await (createClient() as any).rpc("apply_referral_code",{p_code:enteredCode.trim()});
   setBusy(false);
   if(error){setMessage(error.message);return;}
   setMessage("Referral code applied. Your ₹100 welcome reward will be added after your first order is placed.");
