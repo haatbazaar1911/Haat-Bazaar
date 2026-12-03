@@ -116,6 +116,7 @@ begin
   select w.user_id,-w.amount,'referral_reversal','Referral reward reversed because the first order was cancelled','reversal:'||w.reference_key,new.id
   from public.wallet_transactions w where w.checkout_id=new.id and w.transaction_type='referral_reward' and w.amount>0
   on conflict(user_id,reference_key) do nothing;
+  update public.referrals set rewarded_checkout_id=null,rewarded_at=null where rewarded_checkout_id=new.id;
  end if;
  return new;
 end;
