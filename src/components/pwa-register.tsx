@@ -18,10 +18,9 @@ export default function PwaRegister() {
     }
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    setIos(isIos && !standalone);
     let timer: number | undefined;
     if (!standalone && !sessionStorage.getItem("haat-install-dismissed")) {
-      timer = window.setTimeout(() => setShow(true), 1800);
+      timer = window.setTimeout(() => { setIos(isIos); setShow(true); }, 1800);
     }
     const onPrompt = (event: Event) => {
       event.preventDefault();
