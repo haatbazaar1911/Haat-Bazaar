@@ -240,3 +240,15 @@ cross join lateral (values ('hi',i.name_hi,i.aliases_hi),('en',i.name_en,i.alias
 -- Remove schema default grants that would allow anon DELETE/TRUNCATE despite RLS.
 revoke all on table public.medical_visit_requests from anon, authenticated, public;
 grant select,insert,update on table public.medical_visit_requests to authenticated;
+
+-- Explicit grants required by direct Supabase client actions; row-level policies
+-- still limit writes to administrators and members of the relevant shop.
+grant select on public.shops to anon, authenticated;
+grant insert,update on public.shops to authenticated;
+grant insert,update on public.shop_listings to authenticated;
+grant insert on public.markets to authenticated;
+grant insert on public.market_translations to authenticated;
+
+-- This table is admin-managed through RPCs and must never be writable by anon.
+revoke all on table public.market_delivery_coverage from anon,authenticated,public;
+grant select on table public.market_delivery_coverage to authenticated;
