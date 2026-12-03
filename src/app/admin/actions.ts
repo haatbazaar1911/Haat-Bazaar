@@ -69,7 +69,8 @@ export async function updateMedicalVisitRequest(formData:FormData){
  const s=await adminClient();
  const id=value(formData,"requestId"),status=value(formData,"status");
  if(!id||!["requested","accepted","declined","completed","cancelled"].includes(status))throw new Error("Invalid medical visit request status.");
- const {error}=await s.from("medical_visit_requests").update({status}).eq("id",id);
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (s as any).from("medical_visit_requests").update({status}).eq("id",id);
  if(error)throw new Error(error.message);
  revalidatePath("/admin");
 }
@@ -92,7 +93,8 @@ export async function updateAdminShop(formData:FormData){
 
 export async function assignShopMember(formData:FormData){
  const s=await adminClient();
- const {error}=await s.rpc("admin_assign_shop_member",{p_shop_id:value(formData,"shopId"),p_user_id:value(formData,"userId"),p_membership_role:value(formData,"membershipRole")||"owner"});
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (s as any).rpc("admin_assign_shop_member",{p_shop_id:value(formData,"shopId"),p_user_id:value(formData,"userId"),p_membership_role:value(formData,"membershipRole")||"owner"});
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/shop");
 }
