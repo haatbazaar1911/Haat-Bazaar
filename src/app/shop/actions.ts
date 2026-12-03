@@ -203,3 +203,9 @@ export async function updatePrescriptionShopStatus(formData:FormData){
  const {error}=await (supabase as any).rpc("set_prescription_status",{p_order_id:orderId,p_status:status,p_note:note||null});
  if(error)throw new Error(error.message);revalidatePath("/shop");revalidatePath("/orders");revalidatePath("/admin");revalidatePath("/delivery");
 }
+
+export async function logoutShopUser(){
+ const supabase=await createClient();
+ await supabase.auth.signOut();
+ redirect("/");
+}
