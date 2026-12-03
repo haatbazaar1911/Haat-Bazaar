@@ -152,7 +152,14 @@ const translations: Record<Locale, Record<string, string>> = {
     "खोलने के लिए verified delivery coverage और कम-से-कम एक approved shop में active stock ज़रूरी है।": "To open a locality, delivery coverage must be verified and at least one approved shop must have active stock.",
     "दुकान स्वीकृत होने के बाद catalogue सामान और कीमतें जोड़ सकेंगे।": "After your shop is approved, you can add catalogue products and prices.",
     "दुकान आईडी:": "Shop ID:",
-    "दुबारा जोड़ें": "Add again",
+    "दुबारा जोड़ें": "Add again",    "मेडिकल / Pharmacy": "Medical / Pharmacy",
+    "डॉक्टर घर विज़िट की पूछताछ उपलब्ध": "Doctor home-visit enquiries available",
+    "Icon emoji (वैकल्पिक)": "Icon emoji (optional)",
+    "दुकान की फोटो (JPG/PNG/WebP, अधिकतम 1 MB)": "Shop photo (JPG/PNG/WebP, max 1 MB)",
+    "हटाया गया · दोबारा जोड़ सकते हैं": "Removed · You can add it again",
+    "Template में product_id, price, unit और available (true/false) भरें। अधिकतम 200 rows, 1 MB तक।": "Fill product_id, price, unit and available (true/false) in the template. Up to 200 rows and 1 MB.",
+    "Delivery partner चुनें": "Choose a delivery partner",
+
   hi: {},
   bho: {}
 };
@@ -286,7 +293,14 @@ const hindi: Record<string,string> = {
     "Add shop (pending approval)": "दुकान जोड़ें (मंज़ूरी लंबित)",
     "To open a locality, delivery coverage must be verified and at least one approved shop must have active stock.": "खोलने के लिए verified delivery coverage और कम-से-कम एक approved shop में active stock ज़रूरी है।",
     "After your shop is approved, you can add catalogue products and prices.": "दुकान स्वीकृत होने के बाद catalogue सामान और कीमतें जोड़ सकेंगे।",
-    "Shop ID:": "दुकान आईडी:",
+    "Shop ID:": "दुकान आईडी:",    "Medical / Pharmacy": "मेडिकल / Pharmacy",
+    "Doctor home-visit enquiries available": "डॉक्टर घर विज़िट की पूछताछ उपलब्ध",
+    "Icon emoji (optional)": "Icon emoji (वैकल्पिक)",
+    "Shop photo (JPG/PNG/WebP, max 1 MB)": "दुकान की फोटो (JPG/PNG/WebP, अधिकतम 1 MB)",
+    "Removed · You can add it again": "हटाया गया · दोबारा जोड़ सकते हैं",
+    "Fill product_id, price, unit and available (true/false) in the template. Up to 200 rows and 1 MB.": "Template में product_id, price, unit और available (true/false) भरें। अधिकतम 200 rows, 1 MB तक।",
+    "Choose a delivery partner": "Delivery partner चुनें",
+
 };
 
 const bhojpuri: Record<string,string> = {
@@ -396,7 +410,24 @@ const bhojpuri: Record<string,string> = {
     "No new updates yet.":"अभी कवनो नया अपडेट नइखे।",
     "Could not place your order.":"ऑर्डर दर्ज ना हो सकल।"
   
-,
+,    "Medical / Pharmacy": "मेडिकल / दवाई दुकान",
+    "Doctor home-visit enquiries available": "डॉक्टर के घर आवे के पूछताछ उपलब्ध बा",
+    "Icon emoji (optional)": "आइकन emoji (जरूरी नइखे)",
+    "Shop photo (JPG/PNG/WebP, max 1 MB)": "दुकान के फोटो (JPG/PNG/WebP, 1 MB तक)",
+    "Removed · You can add it again": "हटावल गइल · फेर से जोड़ सकीं",
+    "Fill product_id, price, unit and available (true/false) in the template. Up to 200 rows and 1 MB.": "टेम्पलेट में product_id, दाम, इकाई आ उपलब्धता भरीं। 200 पंक्ति आ 1 MB तक।",
+    "Choose a delivery partner": "डिलीवरी साथी चुनीं",
+    "Reject order": "ऑर्डर मना करीं",
+    "Accept order": "ऑर्डर स्वीकार करीं",
+    "Start packing": "पैकिंग शुरू करीं",
+    "Mark packed": "पैक भइल बताईं",
+    "Send for delivery": "डिलीवरी खातिर भेजीं",
+    "Saved delivery addresses": "सहेजल डिलीवरी पता",
+    "View order history": "ऑर्डर के इतिहास देखीं",
+    "Continue shopping": "खरीदारी जारी राखीं",
+    "Default": "डिफॉल्ट",
+    "My account": "हमार खाता",
+
 };
 
 translations.hi = hindi;
