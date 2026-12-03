@@ -15,6 +15,7 @@ export default async function AdminLanding(){
   supabase.from("orders").select("id,checkout_id,shop_id,status,subtotal,created_at,shops(name),deliveries(status,partner_id)").order("created_at",{ascending:false}).limit(100),
   supabase.from("categories").select("id,category_translations(name,locale)").eq("is_active",true).order("sort_order"),
   supabase.from("shop_listings").select("id,status,price,unit,stock_quantity,is_available,shops(name),catalogue_products(product_translations(name,locale))").order("created_at",{ascending:false}).limit(200),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (supabase as any).from("medical_visit_requests").select("id,patient_name,phone,preferred_date,notes,status,created_at,shops(name)").order("created_at",{ascending:false}).limit(100)
  ]);
  const partners=(profiles??[]).filter(p=>p.role==="delivery_partner");
