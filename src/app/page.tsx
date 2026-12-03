@@ -5,11 +5,11 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [{ data: markets }, { data: rows, error }] = await Promise.all([
+  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows }] = await Promise.all([
     supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
     supabase.from("catalogue_products").select(
       "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,shops(id,name,market_id,status,is_open))",
-    ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
+    ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),\n    supabase.from("categories").select("id,icon,category_translations(locale,name)").eq("is_active",true).order("sort_order"),\n    supabase.from("shops").select("id,name,phone,address,market_id,markets(village),doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").order("name"),
   ]);
 
   const mapped = (rows ?? []).map((product) => {
@@ -56,5 +56,5 @@ export default async function HomePage() {
     console.error("Marketplace catalogue query failed:", error.message);
   }
 
-  return <MarketplaceClient markets={markets ?? []} products={mapped} />;
+  const mappedCategories=(categories??[]).map(category=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map(t=>[t.locale,t.name])) as Record<string,string>}));\n  const medicalShops=(medicalRows??[]).map(shop=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.markets?.village??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));\n  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} />;
 }
