@@ -27,7 +27,9 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  const [error,setError]=useState("");
  const [checkoutDone,setCheckoutDone]=useState("");
  const [marketMenu,setMarketMenu]=useState(false);
- const [locale,setLocale]=useState<"hi"|"en"|"bho">("hi");\n const [languageOpen,setLanguageOpen]=useState(false);\n useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="hi"||saved==="en"||saved==="bho")setLocale(saved);},[]);\n useEffect(()=>{window.localStorage.setItem("haat-bazaar-locale",locale);},[locale]);\n const languageName=locale==="hi"?"हिन्दी":locale==="bho"?"भोजपुरी":"English";\n const text=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
+ const [locale,setLocale]=useState<"hi"|"en"|"bho">("hi");
+ const [languageOpen,setLanguageOpen]=useState(false);
+ useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="hi"||saved==="en"||saved==="bho")setLocale(saved);},[]);\n useEffect(()=>{window.localStorage.setItem("haat-bazaar-locale",locale);},[locale]);\n const languageName=locale==="hi"?"हिन्दी":locale==="bho"?"भोजपुरी":"English";\n const text=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
  useEffect(()=>{let savedCart:CartLine[]=[];try{const saved=window.localStorage.getItem("haat-bazaar-cart");if(saved)savedCart=JSON.parse(saved) as CartLine[];}catch{}requestAnimationFrame(()=>{if(savedCart.length){setCart(savedCart);if(savedCart[0]?.shop.marketId)setMarketId(savedCart[0].shop.marketId);}hydrated.current=true;});},[]);
  useEffect(()=>{if(hydrated.current){try{window.localStorage.setItem("haat-bazaar-cart",JSON.stringify(cart));}catch{}}},[cart]);
  const market=markets.find(m=>m.id===marketId);\n const marketLabel=(m:Market)=>m.translations?.find(t=>t.locale===locale)?.name??(locale==="hi"?(m.name==="Rampur Bazaar"?"रामपुर":m.name):m.name);
