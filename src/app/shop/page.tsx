@@ -9,7 +9,7 @@ export default async function ShopLanding({searchParams}:{searchParams:Promise<{
  const params=await searchParams;const catalogueSearch=(params.catalogueSearch??"").trim().toLocaleLowerCase();const selectedCategory=params.categoryId??"";const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login?next=%2Fshop");
  const [{data:markets},{data:memberships},{data:products},{data:profile}]=await Promise.all([
   supabase.from("markets").select("id,name,district,village,is_active").order("district"),
-  supabase.from("shop_members").select("shop_id,membership_role,shops(id,name,status,market_id,owner_name,phone,address,description,is_open,image_path)").order("created_at",{ascending:false}),
+  (supabase as any).from("shop_members").select("shop_id,membership_role,shops(id,name,status,market_id,owner_name,phone,address,description,is_open,image_path)").order("created_at",{ascending:false}),
   supabase.from("catalogue_products").select("id,category_id,default_unit,product_translations(name,locale)").eq("is_active",true).order("created_at",{ascending:false}).limit(200),
   supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle()
  ]);
@@ -18,7 +18,7 @@ export default async function ShopLanding({searchParams}:{searchParams:Promise<{
  const categoryIds=new Set<string>(selectedCategory?[selectedCategory]:[]);let foundChild=true;while(foundChild){foundChild=false;for(const category of categories??[])if(category.parent_id&&categoryIds.has(category.parent_id)&&!categoryIds.has(category.id)){categoryIds.add(category.id);foundChild=true;}}
  const visibleProducts=(products??[]).filter(product=>(!selectedCategory||categoryIds.has(product.category_id??""))&&(!catalogueSearch||product.product_translations.some((t:{locale:string;name:string})=>t.name.toLocaleLowerCase().includes(catalogueSearch))));
  const shopIds=shops.map(x=>x.id);
- const {data:listings}=shopIds.length?await supabase.from("shop_listings").select("id,shop_id,product_id,price,unit,is_available,status,image_path,catalogue_products(default_unit,product_translations(name,locale))").in("shop_id",shopIds).order("created_at",{ascending:false}):{data:[]};
+ const {data:listings}=shopIds.length?await (supabase as any).from("shop_listings").select("id,shop_id,product_id,price,unit,is_available,status,image_path,catalogue_products(default_unit,product_translations(name,locale))").in("shop_id",shopIds).order("created_at",{ascending:false}):{data:[]};
  const {data:orders}=shopIds.length?await supabase.from("orders").select("id,shop_id,status,subtotal,created_at,order_items(product_name_snapshot,unit_snapshot,unit_price,quantity,line_total)").in("shop_id",shopIds).order("created_at",{ascending:false}).limit(100):{data:[]};
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const {data:prescriptions}=shopIds.length?await (supabase as any).from("prescription_orders").select("id,shop_id,customer_name,phone,district,village,address_line,landmark,customer_note,quote_subtotal,delivery_charge,total_amount,status,prescription_path,created_at,shop_note").in("shop_id",shopIds).order("created_at",{ascending:false}).limit(100):{data:[]};
