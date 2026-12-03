@@ -55,7 +55,7 @@ function applyTranslations(locale: Locale) {
       const key = "original" + attr;
       const original = el.dataset[key] ?? value;
       el.dataset[key] = original;
-      const translated = locale === "en" ? (translations.en[original] ?? original) : locale === "hi" ? (hindi[original] ?? original) : (bhojpuri[original] ?? translations.en[original] ?? original);
+      const translated = locale === "en" ? (translations.en[original] ?? original) : locale === "hi" ? (hindi[original] ?? original) : (bhojpuri[original] ?? (translations.en[original] ? (bhojpuri[translations.en[original]] ?? translations.en[original]) : original));
       if (translated !== value) el.setAttribute(attr, translated);
     }
   });
@@ -73,7 +73,7 @@ export default function GlobalLanguage() {
     const apply = () => applyTranslations(initial);
     apply();
     const observer = new MutationObserver(() => applyTranslations((window.localStorage.getItem("haat-bazaar-locale") as Locale) || "en"));
-    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
     const syncLocale = (event: Event) => { const next = (event as CustomEvent<Locale>).detail; if (next === "en" || next === "hi" || next === "bho") { setLocale(next); document.documentElement.lang = next; applyTranslations(next); } };
     window.addEventListener("haat-bazaar-locale-change", syncLocale);
     return () => { observer.disconnect(); window.removeEventListener("haat-bazaar-locale-change", syncLocale); };
