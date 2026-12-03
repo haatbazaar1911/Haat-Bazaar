@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Languages, ChevronDown } from "lucide-react";
 
 type Locale = "en" | "hi" | "bho";
@@ -37,12 +38,11 @@ function applyTranslations(locale: Locale) {
     if (!trimmed) continue;
     const previous = textOrigins.get(textNode);
     const original = previous && trimmed === previous.last ? previous.original : trimmed;
-    const dictionary = translations[locale];
     const translated = locale === "en"
       ? (translations.en[original] ?? original)
       : locale === "hi"
         ? (hindi[original] ?? original)
-        : (bhojpuri[original] ?? translations.en[original] ?? original);
+        : (bhojpuri[original] ?? (translations.en[original] ? (bhojpuri[translations.en[original]] ?? translations.en[original]) : original));
     const leading = raw.slice(0, raw.indexOf(trimmed));
     const trailing = raw.slice(raw.indexOf(trimmed) + trimmed.length);
     if (translated !== trimmed) textNode.textContent = leading + translated + trailing;
@@ -62,6 +62,7 @@ function applyTranslations(locale: Locale) {
 }
 
 export default function GlobalLanguage() {
+  const pathname = usePathname();
   const [locale, setLocale] = useState<Locale>("en");
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -86,6 +87,7 @@ export default function GlobalLanguage() {
     applyTranslations(next);
     setOpen(false);
   }
+  if (pathname === "/") return null;
   return <div data-no-translate className="fixed right-4 top-4 z-[120]">
     <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label="Choose language" className="flex items-center gap-2 rounded-full border border-[#d8e2d8] bg-white/95 px-3 py-2 text-sm font-semibold text-[#174c38] shadow-lg backdrop-blur">
       <Languages size={16}/>{locale === "en" ? "English" : locale === "hi" ? "हिन्दी" : "भोजपुरी"}<ChevronDown size={14}/>
