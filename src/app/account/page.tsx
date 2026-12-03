@@ -26,7 +26,7 @@ export default async function AccountPage() {
   const isShopPartner = profile?.role === "shopkeeper" || Boolean(memberships?.length);
   const name = profile?.full_name || user.user_metadata?.full_name || "Haat Bazaar customer";
   return (
-    <main className="min-h-screen bg-[#f5f3ec] p-5 sm:p-8">
+    <main className="account-portal min-h-screen bg-[#f5f3ec] p-5 sm:p-8">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-3"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link></div><div className="mt-4 flex justify-end"><form action={logout}><button className="rounded-lg bg-[#174c38] px-5 py-2.5 text-sm font-semibold text-white shadow-sm">Logout</button></form></div>
         <section className="mt-6 rounded-2xl border bg-white p-6 shadow-sm">
