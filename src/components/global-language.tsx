@@ -129,8 +129,7 @@ const translations: Record<Locale, Record<string, string>> = {
     "अभी कोई नया अपडेट नहीं है।":"No new updates yet.",
     "अभी कोई ऑर्डर नहीं है।":"There are no orders yet.",
     "ऑर्डर दर्ज नहीं हो सका।":"Could not place your order.",
-    "Install Haat Bazaar":"Install Haat Bazaar"
-  
+    "Install Haat Bazaar":"Install Haat Bazaar",
     "आपके orders": "Your orders",
     "अभी कोई order नहीं आया है।": "No orders have arrived yet.",
     "Order स्वीकारें": "Accept order",
@@ -263,8 +262,7 @@ const hindi: Record<string,string> = {
     "Search":"खोजें",
     "Your market":"आपका बाज़ार",
     "No new updates yet.":"अभी कोई नया अपडेट नहीं है।",
-    "Could not place your order.":"ऑर्डर दर्ज नहीं हो सका।"
-  
+    "Could not place your order.":"ऑर्डर दर्ज नहीं हो सका।",
     "Your orders": "आपके orders",
     "No orders have arrived yet.": "अभी कोई order नहीं आया है।",
     "Accept order": "Order स्वीकारें",
