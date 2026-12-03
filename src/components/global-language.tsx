@@ -131,6 +131,29 @@ const translations: Record<Locale, Record<string, string>> = {
     "ऑर्डर दर्ज नहीं हो सका।":"Could not place your order.",
     "Install Haat Bazaar":"Install Haat Bazaar"
   
+    "आपके orders": "Your orders",
+    "अभी कोई order नहीं आया है।": "No orders have arrived yet.",
+    "Order स्वीकारें": "Accept order",
+    "पैकिंग शुरू करें": "Start packing",
+    "Packed करें": "Mark packed",
+    "डिलीवरी के लिए भेजें": "Send for delivery",
+    "आपको सौंपे गए orders और delivery status यहीं संभालें।": "Manage assigned orders and delivery status here.",
+    "अभी कोई delivery assign नहीं हुई है।": "No delivery has been assigned yet.",
+    "पहचान:": "Landmark:",
+    "नोट (वैकल्पिक)": "Note (optional)",
+    "दुकान से सामान ले लिया": "Picked up from shop",
+    "ग्राहक को डिलीवर कर दिया": "Mark delivered to customer",
+    "एक checkout में चुनी गई सभी दुकानों के ऑर्डर और उनकी स्थिति।": "Orders from every shop in one checkout and their current status.",
+    "अभी आपका कोई ऑर्डर नहीं है।": "You have no orders yet.",
+    "पर्चे से दवा के अनुरोध": "Prescription medicine requests",
+    "अभी कोई prescription request नहीं है।": "There are no prescription requests yet.",
+    "डिलीवरी (एक बार)": "Delivery (once)",
+    "कुल · Cash on Delivery": "Total · Cash on Delivery",
+    "दुकान जोड़ें (मंज़ूरी लंबित)": "Add shop (pending approval)",
+    "खोलने के लिए verified delivery coverage और कम-से-कम एक approved shop में active stock ज़रूरी है।": "To open a locality, delivery coverage must be verified and at least one approved shop must have active stock.",
+    "दुकान स्वीकृत होने के बाद catalogue सामान और कीमतें जोड़ सकेंगे।": "After your shop is approved, you can add catalogue products and prices.",
+    "दुकान आईडी:": "Shop ID:",
+    "दुबारा जोड़ें": "Add again",
   hi: {},
   bho: {}
 };
@@ -242,6 +265,30 @@ const hindi: Record<string,string> = {
     "No new updates yet.":"अभी कोई नया अपडेट नहीं है।",
     "Could not place your order.":"ऑर्डर दर्ज नहीं हो सका।"
   
+    "Your orders": "आपके orders",
+    "No orders have arrived yet.": "अभी कोई order नहीं आया है।",
+    "Accept order": "Order स्वीकारें",
+    "Reject order": "अस्वीकार करें",
+    "Start packing": "पैकिंग शुरू करें",
+    "Mark packed": "Packed करें",
+    "Send for delivery": "डिलीवरी के लिए भेजें",
+    "Manage assigned orders and delivery status here.": "आपको सौंपे गए orders और delivery status यहीं संभालें।",
+    "No delivery has been assigned yet.": "अभी कोई delivery assign नहीं हुई है।",
+    "Delivery address": "डिलीवरी पता",
+    "Landmark:": "पहचान:",
+    "Note (optional)": "नोट (वैकल्पिक)",
+    "Picked up from shop": "दुकान से सामान ले लिया",
+    "Mark delivered to customer": "ग्राहक को डिलीवर कर दिया",
+    "Orders from every shop in one checkout and their current status.": "एक checkout में चुनी गई सभी दुकानों के ऑर्डर और उनकी स्थिति।",
+    "You have no orders yet.": "अभी आपका कोई ऑर्डर नहीं है।",
+    "Prescription medicine requests": "पर्चे से दवा के अनुरोध",
+    "There are no prescription requests yet.": "अभी कोई prescription request नहीं है।",
+    "Delivery (once)": "डिलीवरी (एक बार)",
+    "Total · Cash on Delivery": "कुल · Cash on Delivery",
+    "Add shop (pending approval)": "दुकान जोड़ें (मंज़ूरी लंबित)",
+    "To open a locality, delivery coverage must be verified and at least one approved shop must have active stock.": "खोलने के लिए verified delivery coverage और कम-से-कम एक approved shop में active stock ज़रूरी है।",
+    "After your shop is approved, you can add catalogue products and prices.": "दुकान स्वीकृत होने के बाद catalogue सामान और कीमतें जोड़ सकेंगे।",
+    "Shop ID:": "दुकान आईडी:",
 };
 
 const bhojpuri: Record<string,string> = {
@@ -351,6 +398,7 @@ const bhojpuri: Record<string,string> = {
     "No new updates yet.":"अभी कवनो नया अपडेट नइखे।",
     "Could not place your order.":"ऑर्डर दर्ज ना हो सकल।"
   
+,
 };
 
 translations.hi = hindi;
