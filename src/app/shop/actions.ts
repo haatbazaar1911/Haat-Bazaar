@@ -34,7 +34,7 @@ export async function uploadShopImage(formData:FormData){
 }
 export async function uploadListingImage(formData:FormData){
  const {supabase}=await signedInClient();const shopId=field(formData,"shopId"),listingId=field(formData,"listingId");const file=imageFile(formData,"image");await verifyShopMember(supabase,shopId);
- const {data:listing,error:listingError}=await supabase.from("shop_listings").select("id,image_path").eq("id",listingId).eq("shop_id",shopId).maybeSingle();
+ const {data:listing,error:listingError}=await (supabase as any).from("shop_listings").select("id,image_path").eq("id",listingId).eq("shop_id",shopId).maybeSingle();
  if(listingError||!listing)throw new Error("यह product आपकी दुकान से जुड़ा नहीं है।");
  const path=`${shopId}/products/${listingId}-${Date.now()}.${IMAGE_TYPES[file.type]}`;
  const {error:uploadError}=await supabase.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false});
