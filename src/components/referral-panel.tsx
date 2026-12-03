@@ -1,6 +1,7 @@
 "use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -8,7 +9,9 @@ export default function ReferralPanel({code,balance,referralCount,referralLink}:
  const [enteredCode,setEnteredCode]=useState("");
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
+ const autoApplyStarted=useRef(false);
  const router=useRouter();
+ useEffect(()=>{if(autoApplyStarted.current)return;const pending=window.localStorage.getItem("haat-bazaar-pending-referral");if(!pending)return;autoApplyStarted.current=true;(createClient() as any).rpc("apply_referral_code",{p_code:pending}).then(({error}:any)=>{window.localStorage.removeItem("haat-bazaar-pending-referral");if(error){setMessage(error.message);}else{setMessage("Referral code applied. Your ₹100 welcome reward will be added after your first order is placed.");router.refresh();}});},[router]);
  async function applyCode(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setMessage("");
   const {error}=await (createClient() as any).rpc("apply_referral_code",{p_code:enteredCode.trim()});
