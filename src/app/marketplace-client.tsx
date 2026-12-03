@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Search, ShoppingBasket, Store, Truck, X, Plus, Minus, ChevronDown } from "lucide-react";
+import { MapPin, Search, ShoppingBasket, Store, Truck, X, Plus, Minus, ChevronDown, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import MedicalAssistance from "@/components/medical-assistance";
 
@@ -17,7 +17,7 @@ const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्य�
 
 type Category={id:string;icon:string;names:Record<string,string>};
 type MedicalShop={id:string;name:string;phone:string|null;address:string|null;village:string;marketId:string;doctorVisit:boolean};
-export default function MarketplaceClient({markets,products,categories,medicalShops,savedAddresses}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[];savedAddresses:SavedAddress[]}) {
+export default function MarketplaceClient({markets,products,categories,medicalShops,savedAddresses}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[];savedAddresses:SavedAddress[];userEmail:string|null;userName:string}) {
  const router=useRouter();
  const hydrated=useRef(false);
  const [marketId,setMarketId]=useState(markets.find(m=>m.village.toLocaleLowerCase()==="rampur")?.id??markets[0]?.id??"");
@@ -51,12 +51,11 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
  function add(product:Product,shop:ShopOption){setCart(current=>{const found=current.find(x=>x.shop.listingId===shop.listingId);return found?current.map(x=>x.shop.listingId===shop.listingId?{...x,quantity:Math.min(1000,x.quantity+1)}:x):[...current,{product,shop,quantity:1}];});setSelected(null);}
  function changeQty(index:number,delta:number){setCart(current=>current.map((x,i)=>i===index?{...x,quantity:Math.min(1000,Math.max(0,x.quantity+delta))}:x).filter(x=>x.quantity>0));}
  async function placeOrder(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();setBusy(true);setError("");
+  event.preventDefault();const form=new FormData(event.currentTarget);setBusy(true);setError("");
   try{
    const supabase=createClient();const {data:{user},error:authError}=await supabase.auth.getUser();
    if(authError)throw authError;if(!user){router.push("/login?next=%2F");return;}
    if(!marketId)throw new Error(text("पहले अपना बाज़ार चुनें।","Choose your market first.","पहिले आपन बाजार चुनीं।"));
-   const form=new FormData(event.currentTarget);
    const useNewAddress=savedAddresses.length===0||form.get("use_new_address")==="true";
    let addressId=String(form.get("saved_address_id")??"");
    if(useNewAddress){
@@ -84,8 +83,8 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
    <Link href="/" className="brand"><span className="brand-mark">ह</span><span>Haat <b>Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></span></Link>
    <div className="market-wrap"><button className="market-pill" onClick={()=>setMarketMenu(!marketMenu)}><MapPin size={16}/><span><small>{text("आपका बाज़ार","Your market","रउरा बाजार")}</small><b>{market?(marketLabel(market)):text("बाज़ार चुनें","Choose a market","बाजार चुनीं")}</b></span><ChevronDown size={14}/></button>{marketMenu&&<div className="market-menu">{markets.map(m=><button key={m.id} onClick={()=>{setMarketId(m.id);setCart(current=>current.filter(line=>line.shop.marketId===m.id));setMarketMenu(false);}}>{marketLabel(m)} · {m.village}</button>)}</div>}</div>
    <div className="language-wrap"><button className="language-pill" onClick={()=>setLanguageOpen(open=>!open)} aria-label="Choose language" aria-expanded={languageOpen}><span>文</span><b>{languageName}</b><ChevronDown size={14}/></button>{languageOpen&&<div className="language-menu" role="dialog" aria-label="Choose language"><p>{text("भाषा चुनें","Choose language","भाषा चुनीं")}</p>{([{id:"hi",label:"हिन्दी",sub:"Hindi"},{id:"en",label:"English",sub:"अंग्रेज़ी"},{id:"bho",label:"भोजपुरी",sub:"Bhojpuri"}] as const).map(option=><button key={option.id} className={locale===option.id?"selected-language":""} onClick={()=>{setLocale(option.id);setLanguageOpen(false);}}><b>{option.label}</b><small>{option.sub}</small>{locale===option.id&&<span>✓</span>}</button>)}</div>}</div>
-   <nav className="desktop-nav"><a href="#shops">{text("दुकानें","Shops","दुकान")}</a><a href="#products">{text("सामान","Products","सामान")}</a><Link href="/shop">{text("दुकानदार","Shopkeeper","दुकानदार")}</Link><Link href="/orders">{text("मेरे ऑर्डर","My orders","हमार ऑर्डर")}</Link><Link href="/login">{text("लॉगिन","Login","लॉगिन")}</Link></nav>
-   <button className="login-button" onClick={()=>{setCartOpen(true);setCheckoutDone("");}}>{text("कार्ट","Cart","कार्ट")} ({count})</button>
+   <nav className="desktop-nav"><a href="#shops">{text("दुकानें","Shops","दुकान")}</a><a href="#products">{text("सामान","Products","सामान")}</a><Link href="/shop">{text("दुकानदार","Shopkeeper","दुकानदार")}</Link><Link href="/orders">{text("मेरे ऑर्डर","My orders","हमार ऑर्डर")}</Link><Link href={userEmail?"/account":"/login"} aria-label={userEmail?text("मेरा खाता","My account","हमार खाता"):text("लॉगिन","Sign in","लॉगिन")} className="inline-flex items-center gap-1"><UserRound size={18}/><span>{userEmail?text("खाता","Account","खाता"):text("लॉगिन","Login","लॉगिन")}</span></Link></nav>
+   <div className="flex items-center gap-2"><Link href={userEmail?"/account":"/login"} className="login-button" aria-label={userEmail? "My account":"Sign in"}><UserRound size={18}/></Link><button className="login-button" onClick={()=>{setCartOpen(true);setCheckoutDone("");}}>{text("कार्ट","Cart","कार्ट")} ({count})</button></div>
   </div></header>
   <section className="hero container"><div className="hero-copy"><span className="eyebrow">{text("आपके अपने बाज़ार से","From your local market","रउरा आपन बाजार से")}</span><h1>{locale==="hi"?<>आपके गाँव का बाज़ार,<br/><em>अब आपके घर तक।</em></>:locale==="bho"?<>रउरा गाँव के बाजार,<br/><em>अब रउरा घरे तक।</em></>:<>Your local market,<br/><em>delivered to your home.</em></>}</h1><p>{text("अपने आसपास की दुकानों से रोज़मर्रा का सामान चुनें। कीमत की तुलना करें और अपनी पसंद की दुकान से मँगाएँ।","Shop everyday essentials from nearby stores. Compare prices and choose the shop you trust.","आपन आसपास के दुकान से रोज के सामान चुनीं। दाम के तुलना करीं आ अपना पसंद के दुकान से मँगाईं।")}</p>
    <div className="searchbar"><Search size={19}/><input aria-label="सामान खोजें" value={search} onChange={e=>setSearch(e.target.value)} placeholder={text("क्या मँगाना चाहते हैं? जैसे आलू, चावल...","Search products, e.g. rice, potato...","का मँगावे के बा? जइसे आलू, चाउर...")}/><button onClick={()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth"})}>{text("खोजें","Search","खोजीं")}</button></div>
