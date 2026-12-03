@@ -102,7 +102,7 @@ export default function LoginPage() {
       <section className="auth-card">
         <Link href="/" className="back-link"><ArrowLeft size={16} /> {t("बाज़ार पर वापस जाएँ","Back to marketplace","बाजार में वापस जाईं")}</Link>
         <div className="auth-brand">
-          <span className="brand-mark">ह</span>
+          <span className="brand-mark">हात</span>
           <div><b>Haat Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></div>
         </div>
         <span className="eyebrow">{t("ईमेल से सुरक्षित लॉगिन","Secure email sign-in","ईमेल से सुरक्षित लॉगिन")}</span>

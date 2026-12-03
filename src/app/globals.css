@@ -195,3 +195,6 @@ body{background:#f8f6ed;color:#21372c;font-family:Inter,Arial,"Noto Sans Devanag
  .market-pill b{max-width:125px}
  .language-pill{gap:5px;font-size:11px}
 }
+
+/* Devanagari brand mark: keep the full हात word legible in the compact logo. */
+.brand-mark{font-size:16px;letter-spacing:-1px;white-space:nowrap}
