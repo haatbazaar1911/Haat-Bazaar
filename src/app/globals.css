@@ -146,3 +146,35 @@ body{background:#f8f6ed;color:#21372c;font-family:Inter,Arial,"Noto Sans Devanag
 
 .medical-actions button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 12px;background:#16864b;color:white;font-size:12px;font-weight:700;white-space:nowrap}
 .visit-request{margin-top:16px;padding:16px;border:1px solid #dce8dc;border-radius:16px;background:#f7fbf6}.visit-request h3{font-size:15px;font-weight:800;color:#174c38;margin-bottom:10px}.visit-request form{display:grid;gap:9px}.visit-request input,.visit-request textarea{width:100%;border:1px solid #d8e0d5;border-radius:10px;background:white;padding:11px;font:inherit;font-size:13px}.visit-request textarea{min-height:76px;resize:vertical}.visit-request form button{border:0;border-radius:10px;background:#174c38;color:white;padding:12px;font-size:13px;font-weight:800}.visit-request form button:disabled{opacity:.6}.visit-success{color:#167346;font-size:13px;font-weight:700}.visit-error{color:#b42318;font-size:12px;margin-top:8px}
+
+
+/* Responsive header: brand + account actions on row one; market + language on row two. */
+.nav-actions{display:flex;align-items:center;gap:8px;flex:none}
+.account-wrap{position:relative}
+.account-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.account-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:70;width:min(250px,calc(100vw - 32px));padding:9px;border:1px solid var(--line);border-radius:14px;background:#fffdf8;box-shadow:0 16px 42px #1d35251f}
+.account-menu a,.account-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:9px;background:transparent;color:var(--green);text-align:left;text-decoration:none;font-size:13px;font-weight:700}
+.account-menu a:hover,.account-menu button:hover{background:#edf3e9}
+.account-menu .account-email{overflow-wrap:anywhere;padding:7px 10px 9px;border-bottom:1px solid var(--line);color:#77796f;font-size:11px}
+@media(max-width:760px){
+ .nav-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "market language";align-items:center;gap:8px;height:auto;min-height:76px;padding-block:10px}
+ .brand{grid-area:brand;flex:none;min-width:0;font-size:18px}
+ .brand-mark{width:43px;height:43px}
+ .market-wrap{grid-area:market;min-width:0;width:100%}
+ .market-pill{width:100%;min-height:42px;justify-content:space-between;margin:0;padding:7px 10px;text-align:left}
+ .market-pill b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+ .language-wrap{grid-area:language;justify-self:end}
+ .language-pill{min-height:42px;padding:7px 10px}
+ .desktop-nav{display:none}
+ .nav-actions{grid-area:actions;justify-self:end;gap:7px}
+ .account-button{min-height:40px;padding:9px 10px}
+ .account-button span{font-size:11px}
+ .cart-button{min-height:40px;padding:9px 11px;font-size:11px}
+}
+@media(max-width:370px){
+ .account-button span{display:none}
+ .brand{font-size:16px}
+ .brand-mark{width:39px;height:39px}
+ .market-pill b{max-width:125px}
+ .language-pill{gap:5px;font-size:11px}
+}
