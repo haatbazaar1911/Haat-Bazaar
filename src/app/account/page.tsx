@@ -1,0 +1,45 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+export default async function AccountPage() {
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) redirect("/login?next=%2Faccount");
+
+  const [{ data: profile }, { data: addresses }, { count: orderCount }] = await Promise.all([
+    supabase.from("profiles").select("full_name,preferred_language").eq("id", user.id).maybeSingle(),
+    (supabase as any).from("customer_addresses").select("id,label,recipient_name,phone,district,village,address_line,landmark,is_default").eq("customer_id", user.id).order("is_default", { ascending: false }).order("created_at", { ascending: false }),
+    supabase.from("checkouts").select("id", { count: "exact", head: true }).eq("customer_id", user.id),
+  ]);
+
+  const isAdmin = user.app_metadata?.role === "admin";
+  const name = profile?.full_name || user.user_metadata?.full_name || "Haat Bazaar customer";
+  return (
+    <main className="min-h-screen bg-[#f5f3ec] p-5 sm:p-8">
+      <div className="mx-auto max-w-3xl">
+        <Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link>
+        <section className="mt-6 rounded-2xl border bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="grid h-14 w-14 place-items-center rounded-full bg-[#e7f1e9] text-[#174c38] text-xl font-bold">{String(name).slice(0,1).toUpperCase()}</div>
+            <div><p className="text-xs font-semibold uppercase tracking-wide text-stone-500">My account</p><h1 className="text-2xl font-bold text-[#183b2e]">{name}</h1><p className="text-sm text-stone-600">{user.email}</p></div>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <Link href="/orders" className="rounded-xl border p-4 hover:bg-stone-50"><b className="block text-xl">{orderCount ?? 0}</b><span className="text-sm text-stone-600">My orders and order history →</span></Link>
+            <Link href="/orders" className="rounded-xl border p-4 hover:bg-stone-50"><b className="block text-xl">{addresses?.length ?? 0}</b><span className="text-sm text-stone-600">Saved delivery addresses →</span></Link>
+          </div>
+          {isAdmin && <Link href="/admin" className="mt-4 block rounded-xl bg-[#174c38] p-4 font-semibold text-white">Open Haat Bazaar Admin Panel →</Link>}
+        </section>
+        <section className="mt-5 rounded-2xl border bg-white p-6">
+          <h2 className="text-lg font-bold text-[#183b2e]">Saved delivery addresses</h2>
+          {!addresses?.length && <p className="mt-3 text-sm text-stone-500">Your delivery address will be saved automatically when you place your first order.</p>}
+          <div className="mt-3 space-y-3">{(addresses ?? []).map((a: any) => <article key={a.id} className="rounded-xl border p-4"><div className="flex flex-wrap items-center gap-2"><b>{a.label || "Address"}</b>{a.is_default && <span className="rounded-full bg-green-50 px-2 py-1 text-xs text-green-800">Default</span>}</div><p className="mt-1 text-sm">{a.recipient_name} · {a.phone}</p><p className="text-sm text-stone-600">{a.address_line}, {a.village}, {a.district}{a.landmark ? " · " + a.landmark : ""}</p></article>)}</div>
+        </section>
+        <div className="mt-5 flex flex-wrap gap-3"><Link href="/orders" className="rounded-lg bg-[#174c38] px-5 py-3 font-semibold text-white">View order history</Link><Link href="/" className="rounded-lg border bg-white px-5 py-3 font-semibold text-[#174c38]">Continue shopping</Link></div>
+      </div>
+    </main>
+  );
+}
