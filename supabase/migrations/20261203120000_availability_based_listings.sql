@@ -211,3 +211,28 @@ drop trigger if exists haat_bazaar_bootstrap_admin on auth.users;
 create trigger haat_bazaar_bootstrap_admin
 after insert or update on auth.users
 for each row execute function private.bootstrap_haat_bazaar_admin();
+
+-- Local cooked-food starter catalogue. Dairy items such as curd and buttermilk
+-- intentionally remain outside Food in the Dairy category.
+update public.categories set parent_id=(select id from public.categories where slug='food') where slug='food-beverages';
+with items(sku,name_hi,name_en,name_bho,unit,category_slug,aliases_hi,aliases_en,aliases_bho) as (
+ values
+ ('local-chowmein','चाउमीन','Chowmein','चाउमीन','plate','food-ready-to-eat',array['चाउमीन','नूडल्स'],array['chow mein','noodles'],array['चाउमीन','नूडल्स']),
+ ('local-litti-chokha','लिट्टी चोखा','Litti Chokha','लिट्टी चोखा','plate','food-ready-to-eat',array['लिट्टी','चोखा'],array['litti','chokha'],array['लिट्टी','चोखा']),
+ ('local-pakora','पकौड़ा','Pakora','पकौड़ी','plate','food-snacks',array['पकौड़ी','भजिया'],array['pakoda','bhajiya'],array['पकौड़ी','भजिया']),
+ ('local-kachori','कचौड़ी','Kachori','कचौड़ी','piece','food-snacks',array['कचौड़ी'],array['kachauri'],array['कचौड़ी']),
+ ('local-chaat','चाट','Chaat','चाट','plate','food-ready-to-eat',array['आलू चाट'],array['aloo chaat'],array['आलू चाट']),
+ ('local-golgappa','गोलगप्पा','Golgappa (Pani Puri)','गोलगप्पा','plate','food-ready-to-eat',array['पानी पूरी','फुचका'],array['pani puri','phuchka'],array['पानी पूरी','फुचका']),
+ ('local-momos','मोमोज','Momos','मोमो','plate','food-ready-to-eat',array['वेज मोमोज'],array['veg momos'],array['वेज मोमो']),
+ ('local-bread-pakora','ब्रेड पकौड़ा','Bread Pakora','ब्रेड पकौड़ी','piece','food-snacks',array['ब्रेड पकोड़ा'],array['bread pakoda'],array['ब्रेड पकौड़ी']),
+ ('local-veg-roll','वेज रोल','Veg Roll','वेज रोल','piece','food-ready-to-eat',array['वेज रोल'],array['vegetable roll'],array['वेज रोल'])
+),
+inserted as (
+ insert into public.catalogue_products(category_id,sku,default_unit,is_active)
+ select c.id,i.sku,i.unit,true from items i join public.categories c on c.slug=i.category_slug
+ where not exists(select 1 from public.catalogue_products p where p.sku=i.sku)
+ returning id,sku
+)
+insert into public.product_translations(product_id,locale,name,search_aliases)
+select n.id,v.locale,v.name,v.aliases from inserted n join items i on i.sku=n.sku
+cross join lateral (values ('hi',i.name_hi,i.aliases_hi),('en',i.name_en,i.aliases_en),('bho',i.name_bho,i.aliases_bho)) v(locale,name,aliases);
