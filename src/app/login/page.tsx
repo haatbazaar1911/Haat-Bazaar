@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Mail, ShieldCheck, UserRound } from "lucide-react";
@@ -17,6 +17,9 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [locale,setLocale]=useState<"hi"|"en"|"bho">("hi");
+  useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="en"||saved==="bho"||saved==="hi")setLocale(saved);},[]);
+  const t=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
 
   async function sendOtp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,9 +39,9 @@ export default function LoginPage() {
       if (otpError) throw otpError;
       setEmail(normalizedEmail);
       setStep("otp");
-      setMessage("आपके ईमेल पर OTP भेज दिया गया है। अपना Inbox और Spam फ़ोल्डर देखें।");
+      setMessage(t("आपके ईमेल पर OTP भेज दिया गया है। अपना Inbox और Spam फ़ोल्डर देखें।","An OTP has been sent to your email. Check your Inbox and Spam folder.","रउरा ईमेल पर OTP भेजल गइल बा। Inbox आ Spam फोल्डर देखीं।"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "OTP भेजा नहीं जा सका।");
+      setError(err instanceof Error ? err.message : t("OTP भेजा नहीं जा सका।","Could not send OTP.","OTP ना भेजल जा सकल।"));
     } finally {
       setBusy(false);
     }
@@ -57,7 +60,7 @@ export default function LoginPage() {
         type: "email",
       });
       if (verifyError) throw verifyError;
-      if (!data.user) throw new Error("आपका अकाउंट सत्यापित नहीं हो सका।");
+      if (!data.user) throw new Error(t("आपका अकाउंट सत्यापित नहीं हो सका।","Your account could not be verified.","रउरा अकाउंट सत्यापित ना हो सकल।"));
 
       const verifiedName = fullName.trim() || String(data.user.user_metadata?.full_name ?? "");
       const { data: existingProfile, error: lookupError } = await supabase
@@ -83,7 +86,7 @@ export default function LoginPage() {
       router.replace(destination);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "OTP सत्यापित नहीं हो सका।");
+      setError(err instanceof Error ? err.message : t("OTP सत्यापित नहीं हो सका।","OTP verification failed.","OTP सत्यापन ना हो सकल।"));
     } finally {
       setBusy(false);
     }
@@ -92,30 +95,30 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link href="/" className="back-link"><ArrowLeft size={16} /> बाज़ार पर वापस जाएँ</Link>
+        <Link href="/" className="back-link"><ArrowLeft size={16} /> {t("बाज़ार पर वापस जाएँ","Back to marketplace","बाजार में वापस जाईं")}</Link>
         <div className="auth-brand">
           <span className="brand-mark">ह</span>
           <div><b>Haat Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></div>
         </div>
-        <span className="eyebrow">ईमेल से सुरक्षित लॉगिन</span>
-        <h1>{step === "details" ? "अपना अकाउंट बनाएँ या लॉगिन करें" : "ईमेल OTP दर्ज करें"}</h1>
-        <p className="muted">अपना नाम और ईमेल दर्ज करें। पहली बार OTP सत्यापित करने पर आपका अकाउंट सक्रिय होगा; अगली बार इसी ईमेल से लॉगिन कर सकेंगे।</p>
+        <span className="eyebrow">{t("ईमेल से सुरक्षित लॉगिन","Secure email sign-in","ईमेल से सुरक्षित लॉगिन")}</span>
+        <h1>{step === "details" ? t("अपना अकाउंट बनाएँ या लॉगिन करें","Create your account or sign in","आपन अकाउंट बनाईं या लॉगिन करीं") : t("ईमेल OTP दर्ज करें","Enter email OTP","ईमेल OTP डालीं")}</h1>
+        <p className="muted">{t("अपना नाम और ईमेल दर्ज करें। पहली बार OTP सत्यापित करने पर आपका अकाउंट सक्रिय होगा; अगली बार इसी ईमेल से लॉगिन कर सकेंगे।","Enter your name and email. Verify the OTP to activate your account; use the same email next time.","आपन नाम आ ईमेल डालीं। पहिला बेर OTP सत्यापित कइला पर अकाउंट चालू होई; अगिला बेर एही ईमेल से लॉगिन करीं।")}</p>
 
         {step === "details" ? (
           <form onSubmit={sendOtp}>
-            <label htmlFor="fullName">आपका पूरा नाम</label>
-            <div className="auth-input-wrap"><UserRound size={17} /><input id="fullName" type="text" autoComplete="name" placeholder="जैसे: राहुल कुमार" value={fullName} onChange={(event) => setFullName(event.target.value)} required minLength={2} maxLength={80} /></div>
-            <label htmlFor="email">ईमेल पता</label>
+            <label htmlFor="fullName">{t("आपका पूरा नाम","Full name","रउरा पूरा नाम")}</label>
+            <div className="auth-input-wrap"><UserRound size={17} /><input id="fullName" type="text" autoComplete="name" placeholder={t("जैसे: राहुल कुमार","e.g. Rahul Kumar","जइसे: राहुल कुमार")} value={fullName} onChange={(event) => setFullName(event.target.value)} required minLength={2} maxLength={80} /></div>
+            <label htmlFor="email">{t("ईमेल पता","Email address","ईमेल पता")}</label>
             <div className="auth-input-wrap"><Mail size={17} /><input id="email" type="email" autoComplete="email" placeholder="name@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} /></div>
-            <button className="checkout-button" disabled={busy}>{busy ? "OTP भेज रहे हैं…" : "ईमेल पर OTP भेजें"}</button>
+            <button className="checkout-button" disabled={busy}>{busy ? t("OTP भेज रहे हैं…","Sending OTP…","OTP भेजत बानी…") : t("ईमेल पर OTP भेजें","Send email OTP","ईमेल पर OTP भेजीं")}</button>
           </form>
         ) : (
           <form onSubmit={verifyOtp}>
-            <p className="muted">OTP भेजा गया: <b>{email}</b></p>
-            <label htmlFor="otp">ईमेल से मिला OTP</label>
-            <input id="otp" inputMode="numeric" autoComplete="one-time-code" placeholder="6 अंकों का OTP" value={otp} onChange={(event) => setOtp(event.target.value)} required pattern="[0-9]{6}" minLength={6} maxLength={6} />
-            <button className="checkout-button" disabled={busy}>{busy ? "सत्यापित कर रहे हैं…" : "सत्यापित करें और आगे बढ़ें"}</button>
-            <button type="button" className="text-button" onClick={() => { setStep("details"); setOtp(""); setMessage(""); }}>ईमेल या नाम बदलें</button>
+            <p className="muted">{t("OTP भेजा गया:","OTP sent to:","OTP भेजल गइल:")} <b>{email}</b></p>
+            <label htmlFor="otp">{t("ईमेल से मिला OTP","Email OTP","ईमेल पर मिलल OTP")}</label>
+            <input id="otp" inputMode="numeric" autoComplete="one-time-code" placeholder={t("6 अंकों का OTP","6-digit OTP","6 अंक के OTP")} value={otp} onChange={(event) => setOtp(event.target.value)} required pattern="[0-9]{6}" minLength={6} maxLength={6} />
+            <button className="checkout-button" disabled={busy}>{busy ? t("सत्यापित कर रहे हैं…","Verifying…","सत्यापित करत बानी…") : t("सत्यापित करें और आगे बढ़ें","Verify and continue","सत्यापित करीं आ आगे बढ़ीं")}</button>
+            <button type="button" className="text-button" onClick={() => { setStep("details"); setOtp(""); setMessage(""); }}>{t("ईमेल या नाम बदलें","Change email or name","ईमेल या नाम बदलीं")}</button>
           </form>
         )}
 
