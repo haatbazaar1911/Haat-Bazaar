@@ -7,10 +7,12 @@ import { ArrowLeft, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Step = "details" | "otp";
+type AuthMode = "login" | "signup";
 
 export default function LoginPage() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
+  const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<Step>("details");
@@ -32,8 +34,8 @@ export default function LoginPage() {
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email: normalizedEmail,
         options: {
-          shouldCreateUser: true,
-          data: { full_name: fullName.trim() },
+          shouldCreateUser: mode === "signup",
+          ...(mode === "signup" ? { data: { full_name: fullName.trim() } } : {}),
         },
       });
       if (otpError) throw otpError;
@@ -62,7 +64,7 @@ export default function LoginPage() {
       if (verifyError) throw verifyError;
       if (!data.user) throw new Error(t("आपका अकाउंट सत्यापित नहीं हो सका।","Your account could not be verified.","रउरा अकाउंट सत्यापित ना हो सकल।"));
 
-      const verifiedName = fullName.trim() || String(data.user.user_metadata?.full_name ?? "");
+      const verifiedName = mode === "signup" ? fullName.trim() : String(data.user.user_metadata?.full_name ?? "");
       const { data: existingProfile, error: lookupError } = await supabase
         .from("profiles")
         .select("id")
@@ -70,13 +72,18 @@ export default function LoginPage() {
         .maybeSingle();
       if (lookupError) throw lookupError;
 
+      // Preserve the saved name on returning-user login.
       const profilePayload = {
-        full_name: verifiedName,
+        ...(verifiedName ? { full_name: verifiedName } : {}),
         preferred_language: locale as "en" | "hi" | "bho",
       };
       const profileResult = existingProfile
         ? await supabase.from("profiles").update(profilePayload).eq("id", data.user.id)
-        : await supabase.from("profiles").insert({ id: data.user.id, ...profilePayload });
+        : await supabase.from("profiles").insert({
+            id: data.user.id,
+            full_name: verifiedName || data.user.email?.split("@")[0] || "Customer",
+            preferred_language: locale as "en" | "hi" | "bho",
+          });
       if (profileResult.error) throw profileResult.error;
 
       // Route the verified owner directly to the protected admin dashboard.
@@ -105,17 +112,23 @@ export default function LoginPage() {
           <span className="brand-mark">हात</span>
           <div><b>Haat Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></div>
         </div>
-        <span className="eyebrow">{t("ईमेल से सुरक्षित लॉगिन","Secure email sign-in","ईमेल से सुरक्षित लॉगिन")}</span>
-        <h1>{step === "details" ? t("अपना अकाउंट बनाएँ या लॉगिन करें","Create your account or sign in","आपन अकाउंट बनाईं या लॉगिन करीं") : t("ईमेल OTP दर्ज करें","Enter email OTP","ईमेल OTP डालीं")}</h1>
-        <p className="muted">{t("अपना नाम और ईमेल दर्ज करें। पहली बार OTP सत्यापित करने पर आपका अकाउंट सक्रिय होगा; अगली बार इसी ईमेल से लॉगिन कर सकेंगे।","Enter your name and email. Verify the OTP to activate your account; use the same email next time.","आपन नाम आ ईमेल डालीं। पहिला बेर OTP सत्यापित कइला पर अकाउंट चालू होई; अगिला बेर एही ईमेल से लॉगिन करीं।")}</p>
+        <span className="eyebrow">{t("ईमेल से सुरक्षित लॉगिन","Secure email access","ईमेल से सुरक्षित पहुँच")}</span>
+        {step === "details" && <div className="mb-5 grid grid-cols-2 gap-2 rounded-xl bg-stone-100 p-1" role="tablist" aria-label="Account access">
+          <button type="button" role="tab" aria-selected={mode === "login"} className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${mode === "login" ? "bg-white text-[#174c38] shadow-sm" : "text-stone-600"}`} onClick={() => { setMode("login"); setFullName(""); setError(""); setMessage(""); }}>{t("लॉगिन","Login","लॉगिन")}</button>
+          <button type="button" role="tab" aria-selected={mode === "signup"} className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${mode === "signup" ? "bg-white text-[#174c38] shadow-sm" : "text-stone-600"}`} onClick={() => { setMode("signup"); setError(""); setMessage(""); }}>{t("नया अकाउंट","Sign up","नया अकाउंट")}</button>
+        </div>}
+        <h1>{step === "details" ? (mode === "login" ? t("अपने अकाउंट में लॉगिन करें","Login to your account","आपन अकाउंट में लॉगिन करीं") : t("नया अकाउंट बनाएँ","Create a new account","नया अकाउंट बनाईं")) : t("ईमेल OTP दर्ज करें","Enter email OTP","ईमेल OTP डालीं")}</h1>
+        <p className="muted">{step === "details" ? (mode === "login" ? t("पहले से अकाउंट है? अपना रजिस्टर्ड ईमेल डालें। नाम दोबारा भरने की जरूरत नहीं है।","Already have an account? Enter your registered email. No need to enter your name again.","पहिले से अकाउंट बा? रजिस्टर्ड ईमेल डालीं। नाम फेर भरे के जरूरत नइखे।") : t("पहली बार Haat Bazaar इस्तेमाल कर रहे हैं? अपना नाम और ईमेल डालकर अकाउंट बनाएँ।","New to Haat Bazaar? Enter your name and email to create an account.","पहिला बेर Haat Bazaar इस्तेमाल करतानी? नाम आ ईमेल डाल के अकाउंट बनाईं।")) : t("अपने ईमेल पर भेजा गया OTP दर्ज करें।","Enter the OTP sent to your email.","ईमेल पर भेजल OTP डालीं।")}</p>
 
         {step === "details" ? (
           <form onSubmit={sendOtp}>
-            <label htmlFor="fullName">{t("आपका पूरा नाम","Full name","रउरा पूरा नाम")}</label>
-            <div className="auth-input-wrap"><UserRound size={17} /><input id="fullName" type="text" autoComplete="name" placeholder={t("जैसे: राहुल कुमार","e.g. Rahul Kumar","जइसे: राहुल कुमार")} value={fullName} onChange={(event) => setFullName(event.target.value)} required minLength={2} maxLength={80} /></div>
+            {mode === "signup" && <>
+              <label htmlFor="fullName">{t("आपका पूरा नाम","Full name","रउरा पूरा नाम")}</label>
+              <div className="auth-input-wrap"><UserRound size={17} /><input id="fullName" type="text" autoComplete="name" placeholder={t("जैसे: राहुल कुमार","e.g. Rahul Kumar","जइसे: राहुल कुमार")} value={fullName} onChange={(event) => setFullName(event.target.value)} required minLength={2} maxLength={80} /></div>
+            </>}
             <label htmlFor="email">{t("ईमेल पता","Email address","ईमेल पता")}</label>
             <div className="auth-input-wrap"><Mail size={17} /><input id="email" type="email" autoComplete="email" placeholder="name@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} /></div>
-            <button className="checkout-button" disabled={busy}>{busy ? t("OTP भेज रहे हैं…","Sending OTP…","OTP भेजत बानी…") : t("ईमेल पर OTP भेजें","Send email OTP","ईमेल पर OTP भेजीं")}</button>
+            <button className="checkout-button" disabled={busy}>{busy ? t("OTP भेज रहे हैं…","Sending OTP…","OTP भेजत बानी…") : mode === "login" ? t("लॉगिन OTP भेजें","Send login OTP","लॉगिन OTP भेजीं") : t("अकाउंट बनाएँ और OTP भेजें","Create account and send OTP","अकाउंट बनाईं आ OTP भेजीं")}</button>
           </form>
         ) : (
           <form onSubmit={verifyOtp}>
