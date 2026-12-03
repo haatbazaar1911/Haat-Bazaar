@@ -2,6 +2,8 @@
 alter table public.customer_addresses
   add column if not exists is_default boolean not null default false;
 
+with ranked as (select id,row_number() over (partition by customer_id order by created_at,id) as rn from public.customer_addresses) update public.customer_addresses a set is_default=true from ranked r where a.id=r.id and r.rn=1 and not exists (select 1 from public.customer_addresses x where x.customer_id=a.customer_id and x.is_default);
+
 create unique index if not exists customer_addresses_one_default_per_customer
   on public.customer_addresses(customer_id) where is_default;
 
