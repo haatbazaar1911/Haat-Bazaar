@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createClient } from "@/lib/supabase/server";
 import MarketplaceClient from "./marketplace-client";
 
@@ -5,26 +6,29 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }] = await Promise.all([
+  const { data: { user } } = await supabase.auth.getUser();
+  const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }, { data: savedAddresses }] = await Promise.all([
     supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
-    supabase.from("catalogue_products").select(
-      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,shops(id,name,market_id,status,is_open))",
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (supabase as any).from("catalogue_products").select(
+      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,image_path,shops(id,name,market_id,status,is_open,image_path))",
     ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
     supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").is("parent_id",null).eq("is_active",true).order("sort_order"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").order("name"),
+    (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available,image_path").eq("is_medical_shop",true).eq("status","approved").eq("is_open",true).order("name"),
+    user ? (supabase as any).from("customer_addresses").select("id,label,recipient_name,phone,district,village,market_id,address_line,landmark,is_default").eq("customer_id",user.id).order("is_default",{ascending:false}).order("created_at",{ascending:false}) : Promise.resolve({data:[]}),
   ]);
 
-  const mapped = (rows ?? []).map((product) => {
+  const mapped = (rows ?? []).map((product:any) => {
     const translations = product.product_translations ?? [];
-    const hindi = translations.find((translation) => translation.locale === "hi");
-    const english = translations.find((translation) => translation.locale === "en");
-    const bhojpuri = translations.find((translation) => translation.locale === "bho");
+    const hindi = translations.find((translation:any) => translation.locale === "hi");
+    const english = translations.find((translation:any) => translation.locale === "en");
+    const bhojpuri = translations.find((translation:any) => translation.locale === "bho");
     const categoryTranslations = product.categories?.category_translations ?? [];
-    const hindiCategory = categoryTranslations.find((translation) => translation.locale === "hi");
-    const englishCategory = categoryTranslations.find((translation) => translation.locale === "en");
-    const bhojpuriCategory = categoryTranslations.find((translation) => translation.locale === "bho");
-    const listings = (product.shop_listings ?? []).filter((listing) =>
+    const hindiCategory = categoryTranslations.find((translation:any) => translation.locale === "hi");
+    const englishCategory = categoryTranslations.find((translation:any) => translation.locale === "en");
+    const bhojpuriCategory = categoryTranslations.find((translation:any) => translation.locale === "bho");
+    const listings = (product.shop_listings ?? []).filter((listing:any) =>
       listing.status === "active" &&
       listing.is_available &&
       listing.shops?.status === "approved" &&
@@ -38,12 +42,14 @@ export default async function HomePage() {
       en: english?.name ?? "",
       bho: bhojpuri?.name ?? hindi?.name ?? english?.name ?? "",
       unit: product.default_unit,
-      searchTerms: translations.flatMap((translation) => [translation.name, ...translation.search_aliases]),
+      searchTerms: translations.flatMap((translation:any) => [translation.name, ...translation.search_aliases]),
       category: hindiCategory?.name ?? categoryTranslations[0]?.name ?? "अन्य",
       categoryEn: englishCategory?.name ?? "Other",
       categoryBho: bhojpuriCategory?.name ?? hindiCategory?.name ?? "अन्य",
-      shops: listings.map((listing) => ({
+      shops: listings.map((listing:any) => ({
         id: listing.shops!.id,
+        imageUrl: listing.shops!.image_path ? supabase.storage.from("marketplace-images").getPublicUrl(listing.shops!.image_path).data.publicUrl : null,
+        productImageUrl: listing.image_path ? supabase.storage.from("marketplace-images").getPublicUrl(listing.image_path).data.publicUrl : null,
         listingId: listing.id,
         name: listing.shops!.name,
         price: Number(listing.price),
@@ -52,15 +58,15 @@ export default async function HomePage() {
         marketId: listing.shops!.market_id,
       })),
     };
-  }).filter((product) => product.shops.length > 0);
+  }).filter((product:any) => product.shops.length > 0);
 
   if (error) {
     console.error("Marketplace catalogue query failed:", error.message);
   }
 
   if (medicalError) console.error("Medical directory query failed:", medicalError.message);
-  const mappedCategories=(categories??[]).map(category=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map(t=>[t.locale,t.name])) as Record<string,string>}));
+  const mappedCategories=(categories??[]).map((category:any)=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map((t:any)=>[t.locale,t.name])) as Record<string,string>}));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available}));
-  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} />;
+  const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available,imageUrl:shop.image_path?supabase.storage.from("marketplace-images").getPublicUrl(shop.image_path).data.publicUrl:null}));
+  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} savedAddresses={savedAddresses ?? []} userEmail={user?.email ?? null} userName={String(user?.user_metadata?.full_name ?? "")} />;
 }

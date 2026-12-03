@@ -1,4 +1,5 @@
 "use server";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -13,6 +14,35 @@ async function signedInClient() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login");
   return { supabase, user };
+}
+
+
+const IMAGE_LIMIT = 1024 * 1024;
+const IMAGE_TYPES: Record<string,string> = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+function imageFile(formData:FormData,key:string){const file=formData.get(key);if(!(file instanceof File)||file.size===0)throw new Error("कृपया फोटो चुनें।");if(file.size>IMAGE_LIMIT)throw new Error("फोटो 1 MB से छोटा होना चाहिए।");if(!IMAGE_TYPES[file.type])throw new Error("केवल JPG, PNG या WebP फोटो अपलोड करें।");return file;}
+async function verifyShopMember(supabase:any,shopId:string){const {data,error}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();const shop=Array.isArray(data?.shops)?data.shops[0]:data?.shops;if(error||!data||shop?.status!=="approved")throw new Error("केवल स्वीकृत दुकान के सदस्य फोटो बदल सकते हैं।");}
+export async function uploadShopImage(formData:FormData){
+ const {supabase}=await signedInClient();const shopId=field(formData,"shopId");const file=imageFile(formData,"image");await verifyShopMember(supabase,shopId);
+ const {data:currentShop}=await (supabase as any).from("shops").select("image_path").eq("id",shopId).maybeSingle();
+ const path=`${shopId}/shop/${Date.now()}.${IMAGE_TYPES[file.type]}`;
+ const {error:uploadError}=await supabase.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false});
+ if(uploadError)throw new Error(uploadError.message);
+ const {error}=await (supabase as any).from("shops").update({image_path:path,updated_at:new Date().toISOString()}).eq("id",shopId);
+ if(error)throw new Error(error.message);
+ if(currentShop?.image_path)await supabase.storage.from("marketplace-images").remove([currentShop.image_path]);
+ revalidatePath("/shop");revalidatePath("/");
+}
+export async function uploadListingImage(formData:FormData){
+ const {supabase}=await signedInClient();const shopId=field(formData,"shopId"),listingId=field(formData,"listingId");const file=imageFile(formData,"image");await verifyShopMember(supabase,shopId);
+ const {data:listing,error:listingError}=await (supabase as any).from("shop_listings").select("id,image_path").eq("id",listingId).eq("shop_id",shopId).maybeSingle();
+ if(listingError||!listing)throw new Error("यह product आपकी दुकान से जुड़ा नहीं है।");
+ const path=`${shopId}/products/${listingId}-${Date.now()}.${IMAGE_TYPES[file.type]}`;
+ const {error:uploadError}=await supabase.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false});
+ if(uploadError)throw new Error(uploadError.message);
+ const {error}=await (supabase as any).from("shop_listings").update({image_path:path}).eq("id",listingId).eq("shop_id",shopId);
+ if(error)throw new Error(error.message);
+ if(listing.image_path)await supabase.storage.from("marketplace-images").remove([listing.image_path]);
+ revalidatePath("/shop");revalidatePath("/");
 }
 
 export async function applyForShop(formData: FormData) {
@@ -136,7 +166,7 @@ export async function updateShopOrder(formData:FormData){
  const {supabase}=await signedInClient();
  const {error}=await supabase.rpc("shop_update_order",{
   target_order:field(formData,"orderId"),
-  next_status:field(formData,"status") as "accepted"|"rejected"|"packing"|"packed",
+  next_status:field(formData,"status") as "accepted"|"rejected"|"packing"|"packed"|"out_for_delivery",
   note:field(formData,"note")||undefined
  });
  if(error)throw new Error(error.message);
@@ -157,4 +187,19 @@ export async function updateShopProfile(formData:FormData){
  });
  if(error)throw new Error(error.message);
  revalidatePath("/shop");revalidatePath("/");
+}
+
+export async function quotePrescriptionOrder(formData:FormData){
+ const {supabase}=await signedInClient();const orderId=field(formData,"orderId"),subtotal=Number(field(formData,"subtotal")),note=field(formData,"note");
+ if(!orderId||!Number.isFinite(subtotal)||subtotal<0||subtotal>1000000)throw new Error("दवाइयों का सही कुल मूल्य भरें।");
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (supabase as any).rpc("quote_prescription_order",{p_order_id:orderId,p_subtotal:subtotal,p_note:note||null});
+ if(error)throw new Error(error.message);revalidatePath("/shop");revalidatePath("/orders");revalidatePath("/admin");
+}
+export async function updatePrescriptionShopStatus(formData:FormData){
+ const {supabase}=await signedInClient();const orderId=field(formData,"orderId"),status=field(formData,"status"),note=field(formData,"note");
+ if(!orderId||!["rejected","packing","packed"].includes(status))throw new Error("अमान्य prescription स्थिति।");
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (supabase as any).rpc("set_prescription_status",{p_order_id:orderId,p_status:status,p_note:note||null});
+ if(error)throw new Error(error.message);revalidatePath("/shop");revalidatePath("/orders");revalidatePath("/admin");revalidatePath("/delivery");
 }
