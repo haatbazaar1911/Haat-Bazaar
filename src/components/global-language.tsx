@@ -510,9 +510,7 @@ export default function GlobalLanguage() {
     apply();
     const observer = new MutationObserver(() => applyTranslations((window.localStorage.getItem("haat-bazaar-locale") as Locale) || "en"));
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
-    const syncLocale = (event: Event) => { const next = (event as CustomEvent<Locale>).detail; if (next === "en" || next === "hi" || next === "bho") { setLocale(next); persistLocale(next); } };
-    window.addEventListener("haat-bazaar-locale-change", syncLocale);
-    return () => { window.cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("haat-bazaar-locale-change", syncLocale); };
+    return () => { window.cancelAnimationFrame(frame); observer.disconnect(); };
   }, []);
   function changeLanguage(next: Locale) {
     setLocale(next);
