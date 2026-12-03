@@ -18,6 +18,6 @@ export async function updatePrescriptionDelivery(formData:FormData){
  const orderId=String(formData.get("orderId")??"").trim(),status=String(formData.get("status")??"");
  if(!orderId||!["out_for_delivery","delivered"].includes(status))throw new Error("Invalid prescription delivery update.");
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
- const {error:updateError}=await (supabase as any).schema("private").rpc("set_prescription_status",{p_order_id:orderId,p_status:status,p_note:String(formData.get("note")??"").trim()||null});
+ const {error:updateError}=await (supabase as any).rpc("set_prescription_status",{p_order_id:orderId,p_status:status,p_note:String(formData.get("note")??"").trim()||null});
  if(updateError)throw new Error(updateError.message);revalidatePath("/delivery");revalidatePath("/orders");revalidatePath("/admin");
 }
