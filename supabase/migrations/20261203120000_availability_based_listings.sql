@@ -236,3 +236,7 @@ inserted as (
 insert into public.product_translations(product_id,locale,name,search_aliases)
 select n.id,v.locale,v.name,v.aliases from inserted n join items i on i.sku=n.sku
 cross join lateral (values ('hi',i.name_hi,i.aliases_hi),('en',i.name_en,i.aliases_en),('bho',i.name_bho,i.aliases_bho)) v(locale,name,aliases);
+
+-- Remove schema default grants that would allow anon DELETE/TRUNCATE despite RLS.
+revoke all on table public.medical_visit_requests from anon, authenticated, public;
+grant select,insert,update on table public.medical_visit_requests to authenticated;
