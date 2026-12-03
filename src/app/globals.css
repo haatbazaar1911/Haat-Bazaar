@@ -178,3 +178,16 @@ body{background:#f8f6ed;color:#21372c;font-family:Inter,Arial,"Noto Sans Devanag
  .market-pill b{max-width:125px}
  .language-pill{gap:5px;font-size:11px}
 }
+
+
+/* New-order alert shown immediately in the shop dashboard while it is open. */
+.shop-order-alert{position:fixed;top:18px;right:18px;z-index:120;display:flex;align-items:flex-start;gap:13px;width:min(440px,calc(100vw - 28px));padding:17px;border:1px solid #b8d8c1;border-radius:18px;background:#fffefa;box-shadow:0 18px 55px rgba(18,54,34,.22);animation:shop-alert-in .22s ease-out}
+.shop-order-alert-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:13px;background:#176b43;color:white}
+.shop-order-alert-copy{display:grid;gap:5px;min-width:0;flex:1;color:#234331}
+.shop-order-alert-copy b{font-size:15px;color:#176b43}
+.shop-order-alert-copy strong{font-size:13px}
+.shop-order-alert-copy span{font-size:12px;line-height:1.5;color:#69756c}
+.shop-order-alert-copy a{width:max-content;margin-top:4px;color:#176b43;font-size:12px;font-weight:800;text-decoration:underline}
+.shop-order-alert>button{display:grid;place-items:center;width:30px;height:30px;flex:none;border:0;border-radius:8px;background:#f0f3ed;color:#45604e}
+@keyframes shop-alert-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.shop-order-alert{top:10px;right:10px;width:calc(100vw - 20px)}}
