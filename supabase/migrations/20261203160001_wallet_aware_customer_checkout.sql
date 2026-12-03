@@ -65,7 +65,7 @@ begin
   perform 1 from public.profiles where id=v_customer for update;
   select greatest(coalesce(sum(amount),0),0)::numeric(12,2) into v_wallet_balance from public.wallet_transactions where user_id=v_customer;
   if coalesce(p_wallet_redeem,0)<0 or round(coalesce(p_wallet_redeem,0),2)<>coalesce(p_wallet_redeem,0) then raise exception 'Invalid Haat Bazaar Coins redemption amount.'; end if;
-  if coalesce(p_wallet_redeem,0)>round(v_subtotal*0.08,2) then raise exception 'You can use Haat Bazaar Coins up to 8% of the order value.'; end if;
+  if coalesce(p_wallet_redeem,0)>floor(v_subtotal*0.08*100)/100 then raise exception 'You can use Haat Bazaar Coins up to 8% of the order value.'; end if;
   if coalesce(p_wallet_redeem,0)>v_wallet_balance then raise exception 'Your Haat Bazaar Coins balance is not enough.'; end if;
   v_total:=v_subtotal-coalesce(p_wallet_redeem,0)+25;
   insert into public.checkouts(
