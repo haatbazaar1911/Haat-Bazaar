@@ -18,7 +18,7 @@ type MedicalShop={id:string;name:string;phone:string|null;address:string|null;vi
 export default function MarketplaceClient({markets,products,categories,medicalShops}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[]}) {
  const router=useRouter();
  const hydrated=useRef(false);
- const [marketId,setMarketId]=useState(markets[0]?.id??"");
+ const [marketId,setMarketId]=useState(markets.find(m=>m.village.toLocaleLowerCase()==="rampur")?.id??markets[0]?.id??"");
  const [search,setSearch]=useState("");
  const [category,setCategory]=useState("all");
  const [selectedShop,setSelectedShop]=useState("");
