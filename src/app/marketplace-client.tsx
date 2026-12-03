@@ -29,10 +29,14 @@ export default function MarketplaceClient({markets,products}:{markets:Market[];p
  const [marketMenu,setMarketMenu]=useState(false);
  const [locale,setLocale]=useState<"hi"|"en"|"bho">("hi");
  const [languageOpen,setLanguageOpen]=useState(false);
- useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="hi"||saved==="en"||saved==="bho")setLocale(saved);},[]);\n useEffect(()=>{window.localStorage.setItem("haat-bazaar-locale",locale);},[locale]);\n const languageName=locale==="hi"?"हिन्दी":locale==="bho"?"भोजपुरी":"English";\n const text=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
+ useEffect(()=>{const saved=window.localStorage.getItem("haat-bazaar-locale");if(saved==="hi"||saved==="en"||saved==="bho")setLocale(saved);},[]);
+ useEffect(()=>{window.localStorage.setItem("haat-bazaar-locale",locale);},[locale]);
+ const languageName=locale==="hi"?"हिन्दी":locale==="bho"?"भोजपुरी":"English";
+ const text=(hi:string,en:string,bho:string)=>locale==="hi"?hi:locale==="bho"?bho:en;
  useEffect(()=>{let savedCart:CartLine[]=[];try{const saved=window.localStorage.getItem("haat-bazaar-cart");if(saved)savedCart=JSON.parse(saved) as CartLine[];}catch{}requestAnimationFrame(()=>{if(savedCart.length){setCart(savedCart);if(savedCart[0]?.shop.marketId)setMarketId(savedCart[0].shop.marketId);}hydrated.current=true;});},[]);
  useEffect(()=>{if(hydrated.current){try{window.localStorage.setItem("haat-bazaar-cart",JSON.stringify(cart));}catch{}}},[cart]);
- const market=markets.find(m=>m.id===marketId);\n const marketLabel=(m:Market)=>m.translations?.find(t=>t.locale===locale)?.name??(locale==="hi"?(m.name==="Rampur Bazaar"?"रामपुर":m.name):m.name);
+ const market=markets.find(m=>m.id===marketId);
+ const marketLabel=(m:Market)=>m.translations?.find(t=>t.locale===locale)?.name??(locale==="hi"?(m.name==="Rampur Bazaar"?"रामपुर":m.name):m.name);
  const visibleProducts=useMemo(()=>products.map(p=>({...p,shops:p.shops.filter(s=>s.marketId===marketId&&s.available&&s.stock>0&&(!selectedShop||s.id===selectedShop))})).filter(p=>p.shops.length>0&&(category==="सभी"||p.category===category)&&(!selectedShop||p.shops.some(s=>s.id===selectedShop))&&[p.name,p.en,...p.searchTerms,...p.shops.map(s=>s.name)].join(" ").toLowerCase().includes(search.toLowerCase())),[products,search,marketId,category,selectedShop]);
  const shopOptions=useMemo(()=>{const seen=new Map<string,{id:string;name:string;count:number}>();for(const product of products){for(const shop of product.shops.filter(s=>s.marketId===marketId&&s.available&&s.stock>0)){const current=seen.get(shop.id);seen.set(shop.id,{id:shop.id,name:shop.name,count:(current?.count??0)+1});}}return Array.from(seen.values());},[products,marketId]);
  const subtotal=cart.reduce((sum,line)=>sum+line.shop.price*line.quantity,0);
