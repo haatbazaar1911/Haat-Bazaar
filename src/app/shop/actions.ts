@@ -23,22 +23,25 @@ function imageFile(formData:FormData,key:string){const file=formData.get(key);if
 async function verifyShopMember(supabase:any,shopId:string){const {data,error}=await supabase.from("shop_members").select("shop_id,shops(status)").eq("shop_id",shopId).maybeSingle();const shop=Array.isArray(data?.shops)?data.shops[0]:data?.shops;if(error||!data||shop?.status!=="approved")throw new Error("केवल स्वीकृत दुकान के सदस्य फोटो बदल सकते हैं।");}
 export async function uploadShopImage(formData:FormData){
  const {supabase}=await signedInClient();const shopId=field(formData,"shopId");const file=imageFile(formData,"image");await verifyShopMember(supabase,shopId);
+ const {data:currentShop}=await (supabase as any).from("shops").select("image_path").eq("id",shopId).maybeSingle();
  const path=`${shopId}/shop/${Date.now()}.${IMAGE_TYPES[file.type]}`;
  const {error:uploadError}=await supabase.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false});
  if(uploadError)throw new Error(uploadError.message);
  const {error}=await (supabase as any).from("shops").update({image_path:path,updated_at:new Date().toISOString()}).eq("id",shopId);
  if(error)throw new Error(error.message);
+ if(currentShop?.image_path)await supabase.storage.from("marketplace-images").remove([currentShop.image_path]);
  revalidatePath("/shop");revalidatePath("/");
 }
 export async function uploadListingImage(formData:FormData){
  const {supabase}=await signedInClient();const shopId=field(formData,"shopId"),listingId=field(formData,"listingId");const file=imageFile(formData,"image");await verifyShopMember(supabase,shopId);
- const {data:listing,error:listingError}=await supabase.from("shop_listings").select("id").eq("id",listingId).eq("shop_id",shopId).maybeSingle();
+ const {data:listing,error:listingError}=await supabase.from("shop_listings").select("id,image_path").eq("id",listingId).eq("shop_id",shopId).maybeSingle();
  if(listingError||!listing)throw new Error("यह product आपकी दुकान से जुड़ा नहीं है।");
  const path=`${shopId}/products/${listingId}-${Date.now()}.${IMAGE_TYPES[file.type]}`;
  const {error:uploadError}=await supabase.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false});
  if(uploadError)throw new Error(uploadError.message);
  const {error}=await (supabase as any).from("shop_listings").update({image_path:path}).eq("id",listingId).eq("shop_id",shopId);
  if(error)throw new Error(error.message);
+ if(listing.image_path)await supabase.storage.from("marketplace-images").remove([listing.image_path]);
  revalidatePath("/shop");revalidatePath("/");
 }
 
