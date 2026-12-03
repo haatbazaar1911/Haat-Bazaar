@@ -42,3 +42,13 @@ export async function setMarketDeliveryCoverage(formData:FormData){
  if(error) throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
 }
+
+export async function createShop(formData:FormData){
+ const s=await adminClient();
+ const name=value(formData,"name"),marketId=value(formData,"marketId"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone");
+ if(!name||!marketId)throw new Error("Shop name and market are required.");
+ const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Date.now();
+ const {error}=await s.from("shops").insert({name,market_id:marketId,slug,owner_name:ownerName||null,phone:phone||null,status:"pending",is_open:false});
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/shop");
+}
