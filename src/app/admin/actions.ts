@@ -54,6 +54,7 @@ export async function setMarketDeliveryCoverage(formData:FormData){
 }
 
 export async function createShop(formData:FormData){
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const s:any=await adminClient();
  const name=value(formData,"name"),marketId=value(formData,"marketId"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
  if(!name||!marketId)throw new Error("Shop name and market are required.");
