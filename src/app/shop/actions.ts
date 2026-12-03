@@ -196,6 +196,6 @@ export async function updatePrescriptionShopStatus(formData:FormData){
  const {supabase}=await signedInClient();const orderId=field(formData,"orderId"),status=field(formData,"status"),note=field(formData,"note");
  if(!orderId||!["rejected","packing","packed"].includes(status))throw new Error("अमान्य prescription स्थिति।");
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
- const {error}=await (supabase as any).schema("private").rpc("set_prescription_status",{p_order_id:orderId,p_status:status,p_note:note||null});
+ const {error}=await (supabase as any).rpc("set_prescription_status",{p_order_id:orderId,p_status:status,p_note:note||null});
  if(error)throw new Error(error.message);revalidatePath("/shop");revalidatePath("/orders");revalidatePath("/admin");revalidatePath("/delivery");
 }
