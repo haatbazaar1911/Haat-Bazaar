@@ -15,9 +15,12 @@ export default async function HomePage() {
   const mapped = (rows ?? []).map((product) => {
     const translations = product.product_translations ?? [];
     const hindi = translations.find((translation) => translation.locale === "hi");
-    const english = translations.find((translation) => translation.locale === "en");\n    const bhojpuri = translations.find((translation) => translation.locale === "bho");
+    const english = translations.find((translation) => translation.locale === "en");
+    const bhojpuri = translations.find((translation) => translation.locale === "bho");
     const categoryTranslations = product.categories?.category_translations ?? [];
-    const hindiCategory = categoryTranslations.find((translation) => translation.locale === "hi");\n    const englishCategory = categoryTranslations.find((translation) => translation.locale === "en");\n    const bhojpuriCategory = categoryTranslations.find((translation) => translation.locale === "bho");
+    const hindiCategory = categoryTranslations.find((translation) => translation.locale === "hi");
+    const englishCategory = categoryTranslations.find((translation) => translation.locale === "en");
+    const bhojpuriCategory = categoryTranslations.find((translation) => translation.locale === "bho");
     const listings = (product.shop_listings ?? []).filter((listing) =>
       listing.status === "active" &&
       listing.is_available &&
