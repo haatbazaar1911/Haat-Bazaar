@@ -198,3 +198,126 @@ body{background:#f8f6ed;color:#21372c;font-family:Inter,Arial,"Noto Sans Devanag
 
 /* Devanagari brand mark: keep the full हात word legible in the compact logo. */
 .brand-mark{font-size:16px;letter-spacing:-1px;white-space:nowrap}
+
+
+/* Haat Bazaar visual refresh — presentation only */
+:root{--cream:#f4f6f8;--green:#14532d;--green2:#15803d;--ink:#111827;--muted:#6b7280;--line:rgba(229,231,235,.9);color-scheme:light}
+html{scroll-behavior:smooth;overscroll-behavior-y:contain}
+body{background:#f4f6f8;color:#111827;overscroll-behavior-y:contain}
+button,a,[role=button]{-webkit-tap-highlight-color:transparent}
+button, a{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .1s ease}
+button:active,a:active,[role=button]:active{transform:scale(.98)}
+:focus-visible{outline:2px solid #15803d;outline-offset:2px}
+.marketplace-shell{display:flex;flex-direction:column;background:#f4f6f8}
+.marketplace-shell>.topbar{order:0;position:sticky;top:0;z-index:60;background:rgba(255,255,255,.95);border-bottom:1px solid #e5e7eb;backdrop-filter:blur(16px);box-shadow:0 2px 8px rgba(15,23,42,.035)}
+.marketplace-shell>.topbar .nav-inner{min-height:64px;height:auto;gap:14px;padding-block:9px}
+.marketplace-shell>.topbar .brand-mark{background:#14532d;border-radius:12px}
+.marketplace-shell>.topbar .searchbar{width:min(100%,1180px);max-width:none;margin:0 auto 10px;padding:5px 8px 5px 14px;border:1px solid #e5e7eb;border-radius:14px;background:#f3f4f6;box-shadow:none}
+.marketplace-shell>.topbar .searchbar:focus-within{background:#fff;border-color:#15803d;box-shadow:0 0 0 2px rgba(21,128,61,.14)}
+.marketplace-shell>.topbar .searchbar input{background:transparent}
+.marketplace-shell>.hero{order:5;padding-block:30px 20px;gap:24px}
+.marketplace-shell>.medical-feature{order:1;margin-top:12px;margin-bottom:8px}
+.marketplace-shell>.medical-feature .medical-feature-trigger{min-height:58px;padding:9px 14px;gap:12px;border:1px solid #bbf7d0;border-radius:12px;background:linear-gradient(100deg,#f0fdf4,#f0fdfa);box-shadow:none}
+.marketplace-shell>.medical-feature .medical-feature-icon{width:38px;height:38px;border-radius:11px;background:#dcfce7;color:#166534}
+.marketplace-shell>.medical-feature .medical-feature-icon svg{width:21px;height:21px}
+.marketplace-shell>.medical-feature .medical-feature-copy{gap:1px}
+.marketplace-shell>.medical-feature .medical-feature-copy small{font-size:9px;letter-spacing:.07em;color:#15803d}
+.marketplace-shell>.medical-feature .medical-feature-copy b{font-size:15px;color:#14532d}
+.marketplace-shell>.medical-feature .medical-feature-copy em{font-size:11px;color:#64748b}
+.marketplace-shell>.medical-feature .medical-feature-arrow{font-size:21px;color:#15803d}
+.marketplace-shell>.shop-directory{order:2;padding-block:18px 8px}
+.marketplace-shell>#products{order:3;padding-block:16px 28px}
+.marketplace-shell>.trust-strip{order:6}
+.marketplace-shell>.market-banner{order:7}
+.marketplace-shell>.promo-section{order:8}
+.marketplace-shell>section.container.mx-auto{order:9}
+.marketplace-shell>.service-strip{order:10}
+.marketplace-shell>.footer{order:11}
+.marketplace-shell .section-heading{margin-bottom:14px}
+.marketplace-shell .section-heading h2{color:#111827;font-size:clamp(20px,2.2vw,25px);letter-spacing:-.02em}
+.marketplace-shell .eyebrow{color:#15803d}
+.marketplace-shell .muted{color:#6b7280}
+.marketplace-shell .category-grid{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 1px 10px;scrollbar-width:none}
+.marketplace-shell .category-grid::-webkit-scrollbar{display:none}
+.marketplace-shell .category-card{flex:0 0 auto;min-width:78px;display:flex;flex-direction:row;gap:7px;padding:9px 13px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;color:#374151;box-shadow:0 1px 3px rgba(15,23,42,.035)}
+.marketplace-shell .category-card span{width:25px;height:25px;border-radius:50%;background:#f3f4f6;font-size:16px}
+.marketplace-shell .category-card b{font-size:11px;white-space:nowrap}
+.marketplace-shell .category-card.category-active{border-color:#14532d;background:#14532d;color:#fff;box-shadow:0 3px 9px rgba(20,83,45,.15)}
+.marketplace-shell .category-card.category-active span{background:rgba(255,255,255,.14)}
+.marketplace-shell .product-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.marketplace-shell .product-card{border:1px solid rgba(229,231,235,.9);border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:transform .16s ease,box-shadow .16s ease}
+.marketplace-shell .product-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,23,42,.08)}
+.marketplace-shell .product-visual{height:auto;aspect-ratio:1/1;padding:9px;background:#f9fafb;border-radius:10px 10px 0 0}
+.marketplace-shell .product-visual>span{font-size:clamp(36px,4vw,58px)}
+.marketplace-shell .product-visual img{object-fit:contain!important;padding:8px}
+.marketplace-shell .product-visual small{top:8px;left:8px;right:auto;padding:4px 7px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.88);backdrop-filter:blur(8px);color:#14532d;font-weight:700}
+.marketplace-shell .product-info{padding:10px}
+.marketplace-shell .product-info h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.6em;color:#111827;font-size:12px;font-weight:700;line-height:1.3}
+.marketplace-shell .product-info p{margin:4px 0 9px;color:#6b7280;font-size:10px}
+.marketplace-shell .price-row{align-items:center;gap:5px}
+.marketplace-shell .price-row strong{color:#111827;font-size:15px;font-weight:800;white-space:nowrap}
+.marketplace-shell .price-row strong small{font-size:9px;color:#6b7280}
+.marketplace-shell .price-row button{padding:7px 8px;border:1px solid #15803d;border-radius:8px;background:#f0fdf4;color:#166534;font-size:9px;font-weight:800;white-space:nowrap}
+.marketplace-shell .price-row button:hover{background:#15803d;color:#fff}
+.marketplace-shell .shop-card-grid{gap:10px}
+.marketplace-shell .directory-shop-card{border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.marketplace-shell .shop-card-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#f0fdf4}
+.marketplace-shell .directory-shop-card b{color:#111827}
+.marketplace-shell .directory-shop-active{border-color:#15803d;background:#f0fdf4}
+.marketplace-shell .clear-shop-filter{display:inline-flex;margin-left:8px;padding:6px 10px;border-radius:999px;background:#14532d;color:#fff;font-size:10px;font-weight:700}
+.marketplace-shell .trust-strip,.marketplace-shell .service-strip{border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.marketplace-shell .market-banner{border:1px solid #e5e7eb;border-radius:14px;background:#fff}
+.marketplace-shell .promo-card{border-radius:14px}
+.marketplace-shell .floating-cart{position:fixed;z-index:90;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border:0;border-radius:14px;background:#15803d;color:#fff;box-shadow:0 12px 30px rgba(20,83,45,.28);font-size:14px;font-weight:800}
+.marketplace-shell .floating-cart span{font-size:15px}
+.choice-modal,.cart-modal,.medical-dialog{border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.22)}
+.modal-backdrop,.medical-overlay{background:rgba(15,23,42,.52);backdrop-filter:blur(3px)}
+.cart-line{padding:13px 0;border-bottom:1px solid #eef0f2}
+.cart-total{padding:11px 12px;margin-top:5px;border-radius:10px;background:#f8fafc}
+.cart-total.grand{border-top:0;background:#f0fdf4;color:#14532d}
+.cart-total.grand b{color:#14532d;font-size:17px}
+.checkout-button{background:#15803d;border-radius:12px;min-height:46px}
+.auth-page{background:#f4f6f8}
+.auth-card{border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 8px 30px rgba(15,23,42,.06)}
+.auth-card h1{color:#111827}
+.auth-input-wrap,.auth-card input{border-color:#d1d5db;border-radius:12px}
+.auth-input-wrap:focus-within{border-color:#15803d;box-shadow:0 0 0 3px rgba(21,128,61,.12)}
+.shop-portal,.shop-portal main{background:#f4f6f8!important}
+.shop-portal section,.shop-portal article,.shop-portal .bg-white{border-color:#e5e7eb!important;border-radius:14px!important;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.shop-portal input,.shop-portal select,.shop-portal textarea,
+main.min-h-screen input:not([type=checkbox]):not([type=radio]):not([type=file]),
+main.min-h-screen select,main.min-h-screen textarea{border-color:#d1d5db;border-radius:10px;min-height:40px}
+.shop-portal input:focus,.shop-portal select:focus,.shop-portal textarea:focus,
+main.min-h-screen input:focus,main.min-h-screen select:focus,main.min-h-screen textarea:focus{outline:2px solid rgba(21,128,61,.14);border-color:#15803d}
+main.min-h-screen.bg-\[\#f5f3ec\]{background:#f4f6f8!important}
+main.min-h-screen.bg-\[\#f5f3ec\] section{border-color:#e5e7eb;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+main.min-h-screen.bg-\[\#f5f3ec\] button:not(.text-button){border-radius:10px}
+main.min-h-screen.bg-\[\#f5f3ec\] input,main.min-h-screen.bg-\[\#f5f3ec\] select,main.min-h-screen.bg-\[\#f5f3ec\] textarea{border-radius:10px}
+main.min-h-screen.bg-\[\#f5f3ec\] h1,main.min-h-screen.bg-\[\#f5f3ec\] h2,main.min-h-screen.bg-\[\#f5f3ec\] h3{letter-spacing:-.02em}
+@media(max-width:1023px){.marketplace-shell .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:639px){
+ .marketplace-shell>.topbar .nav-inner{padding-top:8px;padding-bottom:8px}
+ .marketplace-shell>.topbar .searchbar{margin-bottom:8px}
+ .marketplace-shell>.hero{padding-block:20px 12px}
+ .marketplace-shell .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .marketplace-shell .product-info{padding:8px}
+ .marketplace-shell .product-info h3{font-size:11px}
+ .marketplace-shell .product-info p{font-size:9px}
+ .marketplace-shell .price-row{align-items:flex-start;flex-direction:column;gap:6px}
+ .marketplace-shell .price-row button{width:100%;padding:7px 4px}
+ .modal-backdrop,.medical-overlay{display:flex;align-items:flex-end;padding:0}
+ .choice-modal,.cart-modal,.medical-dialog{width:100%;max-width:none;max-height:85dvh;margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;overflow-y:auto;animation:sheet-rise .22s ease-out}
+ .choice-modal:before,.cart-modal:before,.medical-dialog:before{content:"";display:block;width:40px;height:4px;margin:0 auto 13px;border-radius:99px;background:#d1d5db}
+ .medical-overlay{padding:0}
+ .medical-dialog{max-height:88dvh}
+ .medical-close{top:14px;right:14px}
+ .cart-line{grid-template-columns:1fr auto;gap:8px}
+ .cart-line>strong{grid-column:2;grid-row:1}
+ .quantity{grid-column:1;grid-row:2}
+ .shop-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .marketplace-shell .section{padding-block:14px 24px}
+ .marketplace-shell .floating-cart{bottom:calc(10px + env(safe-area-inset-bottom))}
+ .marketplace-shell>.hero .hero-art{min-height:190px}
+}
+@keyframes sheet-rise{from{transform:translateY(24px);opacity:.8}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
