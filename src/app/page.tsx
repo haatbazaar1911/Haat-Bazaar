@@ -8,11 +8,11 @@ export default async function HomePage() {
   const [{ data: markets }, { data: rows, error }, { data: categories }, { data: medicalRows, error: medicalError }] = await Promise.all([
     supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
     supabase.from("catalogue_products").select(
-      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,shops(id,name,market_id,status,is_open))",
+      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,image_path,shops(id,name,market_id,status,is_open,image_path))",
     ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
     supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").is("parent_id",null).eq("is_active",true).order("sort_order"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").order("name"),
+    (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available").eq("is_medical_shop",true).eq("status","approved").eq("is_open",true).order("name"),
   ]);
 
   const mapped = (rows ?? []).map((product) => {
@@ -44,6 +44,8 @@ export default async function HomePage() {
       categoryBho: bhojpuriCategory?.name ?? hindiCategory?.name ?? "अन्य",
       shops: listings.map((listing) => ({
         id: listing.shops!.id,
+        imageUrl: listing.shops!.image_path ? supabase.storage.from("marketplace-images").getPublicUrl(listing.shops!.image_path).data.publicUrl : null,
+        productImageUrl: listing.image_path ? supabase.storage.from("marketplace-images").getPublicUrl(listing.image_path).data.publicUrl : null,
         listingId: listing.id,
         name: listing.shops!.name,
         price: Number(listing.price),
