@@ -31,6 +31,7 @@ begin
   select count(*) into v_count from jsonb_to_recordset(p_items) as x(listing_id uuid, quantity numeric, expected_price numeric);
   if v_count < 1 or v_count > 50 then raise exception 'Your cart must contain between 1 and 50 items.'; end if;
   if not exists(select 1 from public.markets where id=p_market_id and is_active) then raise exception 'Selected market is not active.'; end if;
+  if not exists(select 1 from public.market_delivery_coverage where market_id=p_market_id and is_verified) then raise exception 'Delivery coverage is not verified for this market yet.'; end if;
   select * into v_address from public.customer_addresses where id=p_address_id and customer_id=v_customer;
   if not found then raise exception 'Please select one of your saved delivery addresses.'; end if;
   if v_address.market_id is not null and v_address.market_id <> p_market_id then raise exception 'Delivery address and selected market do not match.'; end if;
