@@ -160,7 +160,7 @@ const translations: Record<Locale, Record<string, string>> = {
     "हटाया गया · दोबारा जोड़ सकते हैं": "Removed · You can add it again",
     "Template में product_id, price, unit और available (true/false) भरें। अधिकतम 200 rows, 1 MB तक।": "Fill product_id, price, unit and available (true/false) in the template. Up to 200 rows and 1 MB.",
     "Delivery partner चुनें": "Choose a delivery partner",
-  },    "हिन्दी": "Hindi",
+    "हिन्दी": "Hindi",
     "भोजपुरी": "Bhojpuri",
     "श्रेणी बनाएं": "Create category",
     "जानकारी अपडेट करें": "Update information",
@@ -179,7 +179,7 @@ const translations: Record<Locale, Record<string, string>> = {
     "कीमत": "Price",
     "OTP सत्यापन के बाद ही प्रोफ़ाइल बनेगी। ईमेल OTP भेजने के लिए Supabase Auth Email/SMTP सेटिंग चालू होनी चाहिए।": "Your profile is created only after OTP verification. Supabase Auth Email/SMTP must be enabled to send email OTPs.",
     "Manage your shop, catalogue, prices, availability and customer orders. अपनी दुकान, सामान और उपलब्धता यहाँ संभालें।": "Manage your shop, catalogue, prices, availability and customer orders.",
-
+  },
   hi: {},
   bho: {}
 };
