@@ -84,9 +84,10 @@ export async function updateAdminListing(formData:FormData){
 }
 export async function updateAdminShop(formData:FormData){
  const s=await adminClient();
- const id=value(formData,"shopId"),name=value(formData,"name"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),address=value(formData,"address"),description=value(formData,"description");
+ const id=value(formData,"shopId"),name=value(formData,"name"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),address=value(formData,"address"),description=value(formData,"description"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
  if(!id||name.length<2||ownerName.length<2||phone.replace(/\\D/g,"").length<10||address.length<3)throw new Error("Enter complete shop details.");
- const {error}=await s.from("shops").update({name,owner_name:ownerName,phone,address,description:description||null,updated_at:new Date().toISOString()}).eq("id",id);
+ if(isMedicalShop&&!phone)throw new Error("Medical shops must have a contact phone number.");
+ const {error}=await s.from("shops").update({name,owner_name:ownerName,phone,address,description:description||null,is_medical_shop:isMedicalShop,doctor_visit_available:isMedicalShop&&doctorVisitAvailable,updated_at:new Date().toISOString()}).eq("id",id);
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
 }
