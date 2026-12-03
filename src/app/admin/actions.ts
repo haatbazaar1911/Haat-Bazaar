@@ -64,3 +64,28 @@ export async function createShop(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/shop");
 }
+
+export async function updateMedicalVisitRequest(formData:FormData){
+ const s=await adminClient();
+ const id=value(formData,"requestId"),status=value(formData,"status");
+ if(!id||!["requested","accepted","declined","completed","cancelled"].includes(status))throw new Error("Invalid medical visit request status.");
+ const {error}=await s.from("medical_visit_requests").update({status}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");
+}
+export async function updateAdminListing(formData:FormData){
+ const s=await adminClient();
+ const id=value(formData,"listingId"),price=Number(value(formData,"price")),unit=value(formData,"unit");
+ if(!id||!Number.isFinite(price)||price<0||!unit||unit.length>32)throw new Error("Enter a valid listing price and unit.");
+ const {error}=await s.from("shop_listings").update({price,unit}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");
+}
+export async function updateAdminShop(formData:FormData){
+ const s=await adminClient();
+ const id=value(formData,"shopId"),name=value(formData,"name"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),address=value(formData,"address"),description=value(formData,"description");
+ if(!id||name.length<2||ownerName.length<2||phone.replace(/\\D/g,"").length<10||address.length<3)throw new Error("Enter complete shop details.");
+ const {error}=await s.from("shops").update({name,owner_name:ownerName,phone,address,description:description||null,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
+}
