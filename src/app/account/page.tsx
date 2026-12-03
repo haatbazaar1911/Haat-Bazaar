@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "./actions";
+import ReferralPanel from "@/components/referral-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +12,8 @@ export default async function AccountPage() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login?next=%2Faccount");
 
-  const [{ data: profile }, { data: addresses }, { count: orderCount }, { data: memberships }] = await Promise.all([
-    supabase.from("profiles").select("full_name,preferred_language,role").eq("id", user.id).maybeSingle(),
+  const [{ data: profile }, { data: addresses }, { count: orderCount }, { data: memberships }, { data: walletRows }, { count: referralCount }] = await Promise.all([
+    supabase.from("profiles").select("full_name,preferred_language,role,referral_code").eq("id", user.id).maybeSingle(),
     (supabase as any).from("customer_addresses").select("id,label,recipient_name,phone,district,village,address_line,landmark,is_default").eq("customer_id", user.id).order("is_default", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("checkouts").select("id", { count: "exact", head: true }).eq("customer_id", user.id),
     (supabase as any).from("shop_members").select("shop_id").eq("user_id", user.id).limit(1),
