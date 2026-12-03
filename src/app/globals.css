@@ -146,3 +146,20 @@ body{background:#f8f6ed;color:#21372c;font-family:Inter,Arial,"Noto Sans Devanag
 
 .medical-actions button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 12px;background:#16864b;color:white;font-size:12px;font-weight:700;white-space:nowrap}
 .visit-request{margin-top:16px;padding:16px;border:1px solid #dce8dc;border-radius:16px;background:#f7fbf6}.visit-request h3{font-size:15px;font-weight:800;color:#174c38;margin-bottom:10px}.visit-request form{display:grid;gap:9px}.visit-request input,.visit-request textarea{width:100%;border:1px solid #d8e0d5;border-radius:10px;background:white;padding:11px;font:inherit;font-size:13px}.visit-request textarea{min-height:76px;resize:vertical}.visit-request form button{border:0;border-radius:10px;background:#174c38;color:white;padding:12px;font-size:13px;font-weight:800}.visit-request form button:disabled{opacity:.6}.visit-success{color:#167346;font-size:13px;font-weight:700}.visit-error{color:#b42318;font-size:12px;margin-top:8px}
+
+/* Compact mobile header: brand and account actions stay on the first row. */
+@media(max-width:760px){
+ .nav-inner{height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding-block:8px}
+ .brand{order:1;flex:1 1 auto;min-width:0}
+ .header-actions{order:2;display:flex;align-items:center;gap:7px;margin-left:auto;flex:0 0 auto}
+ .market-wrap{order:3;flex:1 1 0;min-width:0;margin-left:0}
+ .language-wrap{order:4;flex:0 0 auto;margin-left:auto}
+ .market-pill{width:100%;min-height:42px;justify-content:flex-start;padding:7px 9px}
+ .market-pill b{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .language-pill{min-height:42px;padding:7px 10px}
+ .account-button{display:inline-flex;align-items:center;gap:6px;padding:10px 10px}
+ .account-button span{font-size:11px}
+ .cart-button{padding:10px 11px}
+ .desktop-nav{display:none}
+}
+@media(max-width:380px){.account-button span{display:none}.market-pill b{max-width:95px}}

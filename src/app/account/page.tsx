@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { logout } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function AccountPage() {
   return (
     <main className="min-h-screen bg-[#f5f3ec] p-5 sm:p-8">
       <div className="mx-auto max-w-3xl">
-        <Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link>
+        <div className="flex items-center justify-between gap-3"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link><form action={logout}><button className="rounded-lg bg-[#174c38] px-4 py-2 text-sm font-semibold text-white">Logout</button></form></div>
         <section className="mt-6 rounded-2xl border bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="grid h-14 w-14 place-items-center rounded-full bg-[#e7f1e9] text-[#174c38] text-xl font-bold">{String(name).slice(0,1).toUpperCase()}</div>
@@ -31,7 +32,7 @@ export default async function AccountPage() {
             <Link href="/orders" className="rounded-xl border p-4 hover:bg-stone-50"><b className="block text-xl">{orderCount ?? 0}</b><span className="text-sm text-stone-600">My orders and order history →</span></Link>
             <Link href="/orders" className="rounded-xl border p-4 hover:bg-stone-50"><b className="block text-xl">{addresses?.length ?? 0}</b><span className="text-sm text-stone-600">Saved delivery addresses →</span></Link>
           </div>
-          {isAdmin && <Link href="/admin" className="mt-4 block rounded-xl bg-[#174c38] p-4 font-semibold text-white">Open Haat Bazaar Admin Panel →</Link>}
+          <div className="mt-4 grid gap-3 sm:grid-cols-2"><Link href="/shop" className="rounded-xl border border-[#174c38] p-4 font-semibold text-[#174c38]">Open shop dashboard →</Link>{isAdmin && <Link href="/admin" className="rounded-xl bg-[#174c38] p-4 font-semibold text-white">Open Haat Bazaar Admin Panel →</Link>}</div>
         </section>
         <section className="mt-5 rounded-2xl border bg-white p-6">
           <h2 className="text-lg font-bold text-[#183b2e]">Saved delivery addresses</h2>

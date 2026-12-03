@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
+import {logout} from "../account/actions";
 import {addCatalogueListings,applyForShop,importCatalogueCsv,submitNewProduct,updateShopListing,updateShopOrder,updateShopProfile,uploadShopImage,uploadListingImage,quotePrescriptionOrder,updatePrescriptionShopStatus} from "./actions";
 export const dynamic="force-dynamic";
 export default async function ShopLanding({searchParams}:{searchParams:Promise<{application?:string;catalogueSearch?:string;categoryId?:string}>}){
@@ -28,7 +29,7 @@ export default async function ShopLanding({searchParams}:{searchParams:Promise<{
  const csvCell=(value:string)=>'"'+value.replaceAll('"','""')+'"';
  const catalogueCsv=["product_id,product_name_hi,product_name_en,price,unit,available",...(products??[]).map((p:any)=>{const hi=p.product_translations.find((t:{locale:string;name:string})=>t.locale==="hi")?.name??"";const en=p.product_translations.find((t:{locale:string;name:string})=>t.locale==="en")?.name??"";return [p.id,hi,en,"",p.default_unit,"true"].map(csvCell).join(",");})].join("\r\n");
  const csvHref="data:text/csv;charset=utf-8,"+encodeURIComponent(catalogueCsv);
- return <main className="shop-portal min-h-screen bg-[#f5f3ec] p-5 sm:p-8"><div className="mx-auto max-w-5xl"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link><header className="mt-8"><p className="text-xs font-bold uppercase tracking-widest text-[#a66b36]">HAAT BAZAAR · SHOP PARTNER</p><h1 className="mt-2 text-3xl font-bold text-[#183b2e]">My shop dashboard</h1><p className="mt-2 text-stone-600">Manage your shop, catalogue, prices, availability and customer orders. अपनी दुकान, सामान और उपलब्धता यहाँ संभालें।</p></header>
+ return <main className="shop-portal min-h-screen bg-[#f5f3ec] p-5 sm:p-8"><div className="mx-auto max-w-5xl"><div className="flex items-center justify-between gap-3"><Link href="/" className="text-sm font-semibold text-[#174c38]">← Haat Bazaar</Link><form action={logout}><button className="rounded-lg border border-[#174c38] px-4 py-2 text-xs font-semibold text-[#174c38]">Logout</button></form></div><header className="mt-8"><p className="text-xs font-bold uppercase tracking-widest text-[#a66b36]">HAAT BAZAAR · SHOP PARTNER</p><h1 className="mt-2 text-3xl font-bold text-[#183b2e]">My shop dashboard</h1><p className="mt-2 text-stone-600">Manage your shop, catalogue, prices, availability and customer orders. अपनी दुकान, सामान और उपलब्धता यहाँ संभालें।</p></header>
  {params.application==="submitted"&&<p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">आपका आवेदन मिल गया है। Admin की मंज़ूरी के बाद दुकान ग्राहक बाज़ार में दिखाई देगी।</p>}
  <section className="mt-8 rounded-2xl border bg-white p-5 sm:p-7"><h2 className="text-xl font-bold text-[#183b2e]">नई दुकान का आवेदन</h2><form action={applyForShop} className="mt-5 grid gap-4 sm:grid-cols-2">
  <label className="grid gap-1 text-sm font-medium">दुकान का नाम<input name="shopName" required minLength={2} maxLength={120} placeholder="राम किराना स्टोर" className="rounded-lg border p-3 font-normal"/></label>
