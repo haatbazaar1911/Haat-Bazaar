@@ -489,6 +489,14 @@ function applyTranslations(locale: Locale) {
   });
 }
 
+function persistLocale(next: Locale) {
+  window.localStorage.setItem("haat-bazaar-locale", next);
+  document.cookie = `haat-bazaar-locale=${next}; path=/; max-age=31536000; samesite=lax`;
+  document.documentElement.setAttribute("lang", next);
+  window.dispatchEvent(new CustomEvent("haat-bazaar-locale-change", { detail: next }));
+  applyTranslations(next);
+}
+
 export default function GlobalLanguage() {
   const pathname = usePathname();
   const [locale, setLocale] = useState<Locale>("en");
@@ -496,23 +504,19 @@ export default function GlobalLanguage() {
   useEffect(() => {
     const saved = window.localStorage.getItem("haat-bazaar-locale");
     const initial: Locale = saved === "hi" || saved === "bho" ? saved : "en";
-    setLocale(initial);
-    document.documentElement.lang = initial;
+    const frame = window.requestAnimationFrame(() => setLocale(initial));
+    document.documentElement.setAttribute("lang", initial);
     const apply = () => applyTranslations(initial);
     apply();
     const observer = new MutationObserver(() => applyTranslations((window.localStorage.getItem("haat-bazaar-locale") as Locale) || "en"));
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
-    const syncLocale = (event: Event) => { const next = (event as CustomEvent<Locale>).detail; if (next === "en" || next === "hi" || next === "bho") { setLocale(next); document.documentElement.lang = next; applyTranslations(next); } };
+    const syncLocale = (event: Event) => { const next = (event as CustomEvent<Locale>).detail; if (next === "en" || next === "hi" || next === "bho") { setLocale(next); persistLocale(next); } };
     window.addEventListener("haat-bazaar-locale-change", syncLocale);
-    return () => { observer.disconnect(); window.removeEventListener("haat-bazaar-locale-change", syncLocale); };
+    return () => { window.cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("haat-bazaar-locale-change", syncLocale); };
   }, []);
   function changeLanguage(next: Locale) {
     setLocale(next);
-    window.localStorage.setItem("haat-bazaar-locale", next);
-    document.cookie = `haat-bazaar-locale=${next}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.lang = next;
-    window.dispatchEvent(new CustomEvent("haat-bazaar-locale-change", { detail: next }));
-    applyTranslations(next);
+    persistLocale(next);
     setOpen(false);
   }
   if (pathname === "/") return null;
