@@ -520,3 +520,17 @@ main.min-h-screen.bg-\[\#f5f3ec\] h1,main.min-h-screen.bg-\[\#f5f3ec\] h2,main.m
 .variant-choice .shop-choice:last-child{border-bottom:0;padding-bottom:0}
 .variant-choice .shop-choice button{flex-shrink:0;border:0;border-radius:10px;background:#174c38;color:#fff;padding:9px 12px;font-size:12px;font-weight:700}
 .variant-choice .shop-choice button:disabled{opacity:.5}
+
+/* Admin console: compact grouped inventory and expandable order workspace */
+.admin-portal{background:#f3f6f3!important;color:#1e3329}
+.admin-portal .admin-panel{border-color:#e1e9e2!important;border-radius:20px;box-shadow:0 8px 28px rgba(26,66,44,.045)}
+.admin-product-group,.admin-order-card{transition:border-color .18s ease,box-shadow .18s ease}
+.admin-product-group[open],.admin-order-card[open]{border-color:#9bc5a8;box-shadow:0 8px 24px rgba(26,91,55,.08)}
+.admin-product-group>summary,.admin-order-card>summary{cursor:pointer;list-style:none}
+.admin-product-group>summary::-webkit-details-marker,.admin-order-card>summary::-webkit-details-marker{display:none}
+.admin-product-group>summary::after,.admin-order-card>summary::after{content:"";display:none}
+.admin-order-card>summary{background:linear-gradient(110deg,#fff,#f8fbf8)}
+.admin-order-card[open]>summary{border-bottom:1px solid #e5eee6;background:#f4faf5}
+.admin-portal button,.admin-portal select,.admin-portal input{transition:box-shadow .15s ease,border-color .15s ease}
+.admin-portal input:focus,.admin-portal select:focus{outline:0;border-color:#28764f;box-shadow:0 0 0 3px rgba(40,118,79,.12)}
+@media(max-width:640px){.admin-portal{padding:14px!important}.admin-order-card>summary{align-items:flex-start}.admin-order-card>summary>div:last-child{text-align:left}.admin-order-card form{width:100%}.admin-order-card form input,.admin-order-card form select{max-width:100%}}

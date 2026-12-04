@@ -137,3 +137,14 @@ export async function cancelOrder(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/orders");revalidatePath("/");
 }
+
+export async function updateAdminOrderStatus(formData:FormData){
+ const s=await adminClient();
+ const orderId=value(formData,"orderId"),status=value(formData,"status"),note=value(formData,"note");
+ const allowed=["pending","accepted","rejected","packing","packed","assigned","picked_up","out_for_delivery","delivered"];
+ if(!orderId||!allowed.includes(status))throw new Error("Invalid order status.");
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ const {error}=await (s as any).rpc("admin_update_order_status",{p_order_id:orderId,p_status:status,p_note:note||null});
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/orders");revalidatePath("/delivery");revalidatePath("/shop");
+}
