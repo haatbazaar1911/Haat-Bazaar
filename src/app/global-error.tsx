@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           <div style={{ display: "grid", gap: 10 }}>
             <button onClick={() => reset()} style={{ border: 0, borderRadius: 12, padding: "13px 18px", background: "#15803d", color: "#fff", fontWeight: 800, cursor: "pointer" }}>फिर कोशिश करें</button>
             <button onClick={() => window.location.reload()} style={{ border: "1px solid #dbe5df", borderRadius: 12, padding: "12px 18px", background: "#f8fafc", color: "#14532d", fontWeight: 700, cursor: "pointer" }}>पेज दोबारा खोलें</button>
-            <a href="/" style={{ color: "#166534", fontWeight: 700, padding: 8 }}>बाज़ार पर लौटें</a>
+            <Link href="/" style={{ color: "#166534", fontWeight: 700, padding: 8 }}>बाज़ार पर लौटें</Link>
           </div>
         </main>
       </body>
