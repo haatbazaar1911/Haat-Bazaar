@@ -156,7 +156,8 @@ export async function submitNewProduct(formData: FormData) {
   if(memberError||!membership||memberShop?.status!=="approved") throw new Error("केवल स्वीकृत दुकान से नया सामान भेजा जा सकता है।");
   const {error}=await supabase.from("product_submissions").insert({
     shop_id:shopId,submitted_by:user.id,name:field(formData,"name"),locale:field(formData,"locale")||"hi",
-    proposed_unit:field(formData,"unit")||"kg",description:field(formData,"description")||null
+    proposed_unit:field(formData,"unit")||"kg",description:field(formData,"description")||null,
+    brand_name:field(formData,"brandName")||null,variant_name:field(formData,"variantName")||null,pack_size:field(formData,"packSize")||null,parent_product_id:field(formData,"parentProductId")||null
   });
   if(error) throw new Error(error.message);
   revalidatePath("/shop");
