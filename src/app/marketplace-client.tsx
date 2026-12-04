@@ -124,7 +124,6 @@ export default function MarketplaceClient({customerId,markets,products,categorie
  }
  return <main className="marketplace-shell min-h-screen">
   <CustomerOrderTracker customerId={customerId}/>
-  <CustomerOrderTracker customerId={customerId}/>
   <header className="topbar"><div className="container nav-inner">
    <Link href="/" className="brand"><span className="brand-mark">हात</span><span>Haat <b>Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></span></Link>
    <div className="market-wrap"><button className="market-pill" onClick={()=>setMarketMenu(!marketMenu)}><MapPin size={16}/><span><small>{text("आपका बाज़ार","Your market","रउरा बाजार")}</small><b>{market?(marketLabel(market)):text("बाज़ार चुनें","Choose a market","बाजार चुनीं")}</b></span><ChevronDown size={14}/></button>{marketMenu&&<div className="market-menu">{markets.map(m=><button key={m.id} onClick={()=>{setMarketId(m.id);setCart(current=>current.filter(line=>line.shop.marketId===m.id));setMarketMenu(false);}}>{marketLabel(m)} · {m.village}</button>)}</div>}</div>
