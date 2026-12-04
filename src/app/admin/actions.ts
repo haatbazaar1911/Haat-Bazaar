@@ -49,8 +49,8 @@ async function createTrilingualProduct(s:any,formData:FormData){
  });
  if(error||!productId)throw new Error(error?.message??"Could not create catalogue product.");
  if(image){
-  const path=`${productId}/catalogue/${Date.now()}.${PRODUCT_IMAGE_TYPES[image.type]}`;
-  const {error:uploadError}=await s.storage.from("marketplace-images").upload(path,image,{contentType:image.type,upsert:false});
+  const path=`${productId}/catalogue/${Date.now()}.${image.extension}`;
+  const {error:uploadError}=await s.storage.from("marketplace-images").upload(path,image.file,{contentType:image.contentType,upsert:false});
   if(uploadError)throw new Error(uploadError.message);
   const {error:imageError}=await s.rpc("admin_set_catalogue_product_image",{p_product_id:productId,p_image_path:path});
   if(imageError){await s.storage.from("marketplace-images").remove([path]);throw new Error(imageError.message);}
@@ -147,18 +147,16 @@ export async function adminAddShopListing(formData:FormData){
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const s:any=await adminClient();
  const shopId=value(formData,"shopId"),productId=value(formData,"productId"),price=Number(value(formData,"price")),unit=value(formData,"unit")||"kg";
- const image=formData.get("image");
+ const image=await optionalProductImage(formData);
  if(!shopId||!productId||!Number.isFinite(price)||price<0||!unit||unit.length>32)throw new Error("Select a product and enter a valid price.");
- if(image instanceof File&&image.size>0&&(image.size>1024*1024||!["image/jpeg","image/png","image/webp"].includes(image.type)))throw new Error("Choose a JPG, PNG or WebP image up to 1 MB.");
  const {data:shop,error:shopError}=await s.from("shops").select("id,status").eq("id",shopId).maybeSingle();
  if(shopError||!shop||shop.status!=="approved")throw new Error("Only approved shops can list products.");
  const {data:existing}=await s.from("shop_listings").select("id,image_path").eq("shop_id",shopId).eq("product_id",productId).maybeSingle();
  const {data:listing,error}=await s.from("shop_listings").upsert({shop_id:shopId,product_id:productId,price,unit,stock_quantity:999999,is_available:true,status:"active"},{onConflict:"shop_id,product_id"}).select("id,image_path").single();
  if(error||!listing)throw new Error(error?.message??"Could not add product.");
- if(image instanceof File&&image.size>0){
-  const ext=image.type==="image/jpeg"?"jpg":image.type==="image/png"?"png":"webp";
-  const path=`${shopId}/products/${listing.id}-${Date.now()}.${ext}`;
-  const {error:uploadError}=await s.storage.from("marketplace-images").upload(path,image,{contentType:image.type,upsert:false});
+ if(image){
+  const path=`${shopId}/products/${listing.id}-${Date.now()}.${image.extension}`;
+  const {error:uploadError}=await s.storage.from("marketplace-images").upload(path,image.file,{contentType:image.contentType,upsert:false});
   if(uploadError)throw new Error(uploadError.message);
   const {error:updateError}=await s.from("shop_listings").update({image_path:path}).eq("id",listing.id).eq("shop_id",shopId);
   if(updateError){await s.storage.from("marketplace-images").remove([path]);throw new Error(updateError.message);}
