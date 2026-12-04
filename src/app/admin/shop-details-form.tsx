@@ -10,7 +10,7 @@ type Product={
 };
 type Shop={
  id:string;name:string;owner_name:string|null;owner_email:string|null;phone:string|null;address:string|null;
- description:string|null;is_medical_shop:boolean;doctor_visit_available:boolean;
+ description:string|null;status:string;is_medical_shop:boolean;doctor_visit_available:boolean;
 };
 const initialState:ShopUpdateState={status:"idle",message:""};
 
