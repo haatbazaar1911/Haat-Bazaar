@@ -27,7 +27,7 @@ export default function PwaRegister() {
     // Register and wait for an active controller before suggesting installation.
     // This prevents users installing an app whose first launch has no worker yet.
     const ready = "serviceWorker" in navigator && process.env.NODE_ENV === "production"
-      ? navigator.serviceWorker.register("/sw.js", { scope: "/" })
+      ? navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
           .then(() => navigator.serviceWorker.ready)
           .then(() => { serviceWorkerReady = true; if (pendingPrompt) setInstallEvent(pendingPrompt); })
           .catch((error: unknown) => console.error("Haat Bazaar service worker could not become ready:", error))

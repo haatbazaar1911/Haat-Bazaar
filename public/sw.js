@@ -1,4 +1,4 @@
-const CACHE_NAME = "haat-bazaar-static-v3";
+const CACHE_NAME = "haat-bazaar-static-v4";
 const OFFLINE_URL = "/offline.html";
 
 function offlineResponse() {
@@ -77,13 +77,39 @@ self.addEventListener("fetch", (event) => {
   // Cache only immutable Next.js build assets and the public app icon.
   if (url.pathname.startsWith("/_next/static/") || url.pathname === "/icon.svg") {
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      const update = fetch(request).then((response) => {
-        if (response.ok) cache.put(request, response.clone());
-        return response;
-      });
-      return cached || update;
+      let cache = null;
+      let cached = null;
+      // Cache Storage is optional: a quota/private-mode error must never block
+      // the normal network request for a JS/CSS chunk.
+      try {
+        cache = await caches.open(CACHE_NAME);
+        cached = await cache.match(request);
+      } catch {
+        cache = null;
+      }
+
+      if (cached) {
+        // Refresh the cached immutable asset in the background when possible.
+        event.waitUntil((async () => {
+          try {
+            const response = await fetch(request);
+            if (response.ok && cache) await cache.put(request, response.clone());
+          } catch {
+            // Keep the already cached asset when the network is unavailable.
+          }
+        })());
+        return cached;
+      }
+
+      const response = await fetch(request);
+      if (response.ok && cache) {
+        try {
+          await cache.put(request, response.clone());
+        } catch {
+          // Return the network response even if the cache is full/unavailable.
+        }
+      }
+      return response;
     })());
   }
 });
