@@ -1,4 +1,4 @@
-const CACHE_NAME = "haat-bazaar-static-v7";
+const CACHE_NAME = "haat-bazaar-static-v8";
 const OFFLINE_URL = "/offline.html";
 
 function offlineResponse() {
@@ -119,4 +119,50 @@ self.addEventListener("fetch", (event) => {
       return response;
     })());
   }
+});
+
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data?.text?.() ?? "" };
+  }
+  const title = typeof payload.title === "string" ? payload.title : "Haat Bazaar";
+  const options = {
+    body: typeof payload.body === "string" ? payload.body : "You have a new order.",
+    icon: "/icon.svg?v=2",
+    badge: "/icon.svg?v=2",
+    tag: typeof payload.tag === "string" ? payload.tag : "haat-bazaar-order",
+    renotify: true,
+    requireInteraction: true,
+    data: { url: typeof payload.url === "string" ? payload.url : "/" },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    let target;
+    try {
+      target = new URL(event.notification.data?.url ?? "/", self.location.origin);
+      if (target.origin !== self.location.origin) target = new URL("/", self.location.origin);
+    } catch {
+      target = new URL("/", self.location.origin);
+    }
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin)) {
+        try {
+          await client.navigate(target.href);
+          return await client.focus();
+        } catch {
+          // Open a fresh window if the existing app window cannot be navigated.
+        }
+      }
+    }
+    return self.clients.openWindow(target.href);
+  })());
 });
