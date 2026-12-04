@@ -12,7 +12,9 @@ export default async function HomePage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("catalogue_products").select(
       "id,default_unit,category_id,brand_name,variant_name,pack_size,parent_product_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,image_path,shops(id,name,market_id,status,is_open,image_path))",
-    ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
+    ).eq("is_active", true).order("created_at", { ascending: false }).limit(250)
+      .eq("shop_listings.status", "active").eq("shop_listings.is_available", true)
+      .eq("shop_listings.shops.status", "approved").eq("shop_listings.shops.is_open", true),
     supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").eq("is_active",true).order("sort_order"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available,image_path").eq("is_medical_shop",true).eq("status","approved").eq("is_open",true).order("name"),
