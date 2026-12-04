@@ -17,7 +17,18 @@ export async function createMarket(formData:FormData){
  if(translationError)throw new Error(translationError.message);
  revalidatePath("/admin");revalidatePath("/shop");
 }
-export async function createCatalogueProduct(formData:FormData){const s=await adminClient();const {error}=await (s as any).rpc("admin_create_catalogue_variant",{p_name:value(formData,"name"),p_locale:value(formData,"locale")||"hi",p_unit:value(formData,"unit")||"kg",p_category_id:value(formData,"categoryId")||undefined,p_description:value(formData,"description")||undefined,p_brand_name:value(formData,"brandName")||null,p_variant_name:value(formData,"variantName")||null,p_pack_size:value(formData,"packSize")||null,p_parent_product_id:value(formData,"parentProductId")||null});if(error)throw new Error(error.message);revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/");}
+export async function createCatalogueProduct(formData:FormData){
+ const s=await adminClient();
+ const rpcClient=s as unknown as {rpc:(name:string,args:Record<string,unknown>)=>Promise<{error:{message:string}|null}>};
+ const {error}=await rpcClient.rpc("admin_create_catalogue_variant",{
+  p_name:value(formData,"name"),p_locale:value(formData,"locale")||"hi",p_unit:value(formData,"unit")||"kg",
+  p_category_id:value(formData,"categoryId")||undefined,p_description:value(formData,"description")||undefined,
+  p_brand_name:value(formData,"brandName")||null,p_variant_name:value(formData,"variantName")||null,
+  p_pack_size:value(formData,"packSize")||null,p_parent_product_id:value(formData,"parentProductId")||null
+ });
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/");
+}
 export async function setProfileRole(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_set_profile_role",{p_user_id:value(formData,"userId"),p_role:value(formData,"role")});if(error)throw new Error(error.message);revalidatePath("/admin");}
 export async function assignDelivery(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_assign_delivery",{p_order_id:value(formData,"orderId"),p_partner_id:value(formData,"partnerId")});if(error)throw new Error(error.message);revalidatePath("/admin");}
 
