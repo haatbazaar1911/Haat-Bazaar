@@ -13,7 +13,7 @@ export default async function HomePage() {
     (supabase as any).from("catalogue_products").select(
       "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,image_path,shops(id,name,market_id,status,is_open,image_path))",
     ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
-    supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").is("parent_id",null).eq("is_active",true).order("sort_order"),
+    supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").eq("is_active",true).order("sort_order"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("shops").select("id,name,phone,address,market_id,doctor_visit_available,image_path").eq("is_medical_shop",true).eq("status","approved").eq("is_open",true).order("name"),
     user ? (supabase as any).from("customer_addresses").select("id,label,recipient_name,phone,district,village,market_id,address_line,landmark,is_default").eq("customer_id",user.id).order("is_default",{ascending:false}).order("created_at",{ascending:false}) : Promise.resolve({data:[]}),
@@ -67,7 +67,21 @@ export default async function HomePage() {
   }
 
   if (medicalError) console.error("Medical directory query failed:", medicalError.message);
-  const mappedCategories=(categories??[]).map((category:any)=>({id:category.id,icon:category.icon??"🛒",names:Object.fromEntries((category.category_translations??[]).map((t:any)=>[t.locale,t.name])) as Record<string,string>}));
+  const allActiveCategories=categories??[];
+  const englishCategoryName=(category:any)=>String((category.category_translations??[]).find((t:any)=>t.locale==="en")?.name??"").toLocaleLowerCase();
+  const mappedCategories=allActiveCategories.filter((category:any)=>!category.parent_id).map((category:any)=>({
+    id:category.id,
+    icon:category.icon??"🛒",
+    names:Object.fromEntries((category.category_translations??[]).map((t:any)=>[t.locale,t.name])) as Record<string,string>,
+    childIds:allActiveCategories.filter((candidate:any)=>{
+      if(candidate.parent_id===category.id)return true;
+      const rootName=englishCategoryName(category);
+      const childName=englishCategoryName(candidate);
+      if(rootName==="vegetables")return /vegetable|leafy greens|potato\s*&\s*onion|tomato\s*&\s*chilli/.test(childName);
+      if(rootName==="fruits")return /fruit/.test(childName);
+      return false;
+    }).map((candidate:any)=>candidate.id),
+  }));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available,imageUrl:shop.image_path?supabase.storage.from("marketplace-images").getPublicUrl(shop.image_path).data.publicUrl:null}));
   return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} savedAddresses={savedAddresses ?? []} userEmail={user?.email ?? null} userName={String(user?.user_metadata?.full_name ?? "")} referralCode={profile?.referral_code ?? ""} isShopPartner={Boolean(shopMemberships?.length)} />;

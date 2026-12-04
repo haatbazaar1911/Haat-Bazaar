@@ -16,9 +16,13 @@ type CartLine={product:Product;shop:ShopOption;quantity:number};
 type SavedAddress={id:string;label:string;recipient_name:string;phone:string;district:string;village:string;market_id:string|null;address_line:string;landmark:string|null;is_default:boolean};
 type WalletRpcClient={rpc:(name:string)=>Promise<{data:{wallet_balance?:number}|{wallet_balance?:number}[]|null;error:unknown}>};
 type CheckoutRpcClient={rpc:(name:string,args:Record<string,unknown>)=>Promise<{data:string|null;error:{message:string}|null}>};
+const SEARCH_SYNONYMS:Record<string,string>={ata:"atta",aata:"atta",aataa:"atta",atta:"atta"};
+function normalizeSearch(value:string){
+ return value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+}
 const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्याज|onion/i.test(name)?"🧅":/टमाटर|tomato/i.test(name)?"🍅":/चावल|rice/i.test(name)?"🍚":/दूध|milk/i.test(name)?"🥛":/केला|banana/i.test(name)?"🍌":/आटा|flour/i.test(name)?"🌾":"🛒";
 
-type Category={id:string;icon:string;names:Record<string,string>};
+type Category={id:string;icon:string;names:Record<string,string>;childIds?:string[]};
 type MedicalShop={id:string;name:string;phone:string|null;address:string|null;village:string;marketId:string;doctorVisit:boolean};
 export default function MarketplaceClient({markets,products,categories,medicalShops,savedAddresses,userEmail,referralCode,isShopPartner}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[];savedAddresses:SavedAddress[];userEmail:string|null;userName:string;referralCode:string;isShopPartner:boolean}) {
  const router=useRouter();
@@ -52,7 +56,27 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
  useEffect(()=>{if(cartOpen&&userEmail){(createClient() as unknown as WalletRpcClient).rpc("get_my_wallet").then(({data,error})=>{if(!error){const row=Array.isArray(data)?data[0]:data;setWalletBalance(Number(row?.wallet_balance??0));}});}},[cartOpen,userEmail]);
  const market=markets.find(m=>m.id===marketId);
  const marketLabel=(m:Market)=>m.market_translations?.find(t=>t.locale===locale)?.name??(locale==="hi"?(m.name==="Rampur Bazaar"?"रामपुर":m.name):m.name);
- const visibleProducts=useMemo(()=>products.map(p=>({...p,shops:p.shops.filter(s=>s.marketId===marketId&&s.available&&(!selectedShop||s.id===selectedShop))})).filter(p=>p.shops.length>0&&(category==="all"||p.categoryId===category)&&(!selectedShop||p.shops.some(s=>s.id===selectedShop))&&[p.name,p.en,...p.searchTerms,...p.shops.map(s=>s.name)].join(" ").toLowerCase().includes(search.toLowerCase())),[products,search,marketId,category,selectedShop]);
+ const visibleProducts=useMemo(()=>{
+  const selectedCategory=categories.find(item=>item.id===category);
+  const categoryIds=new Set([category,...(selectedCategory?.childIds??[])]);
+  const normalizedQuery=normalizeSearch(search);
+  const searchTokens=Array.from(new Set(normalizedQuery.split(" ").filter(Boolean).map(token=>SEARCH_SYNONYMS[token]??token)));
+  return products.map(product=>({
+    ...product,
+    shops:product.shops.filter(shop=>shop.marketId===marketId&&shop.available&&(!selectedShop||shop.id===selectedShop)),
+  })).filter(product=>{
+    if(!product.shops.length)return false;
+    if(category!=="all"&&!categoryIds.has(product.categoryId))return false;
+    if(selectedShop&&!product.shops.some(shop=>shop.id===selectedShop))return false;
+    if(!searchTokens.length)return true;
+    const searchable=normalizeSearch([
+      product.name,product.en,product.bho,...product.searchTerms,
+      product.category,product.categoryEn,product.categoryBho,
+      ...product.shops.map(shop=>shop.name),
+    ].join(" "));
+    return searchTokens.every(token=>searchable.includes(token));
+  });
+},[products,search,marketId,category,selectedShop,categories]);
  const shopOptions=useMemo(()=>{const seen=new Map<string,{id:string;name:string;count:number}>();for(const product of products){for(const shop of product.shops.filter(s=>s.marketId===marketId&&s.available)){const current=seen.get(shop.id);seen.set(shop.id,{id:shop.id,name:shop.name,count:(current?.count??0)+1});}}return Array.from(seen.values());},[products,marketId]);
  const subtotal=cart.reduce((sum,line)=>sum+line.shop.price*line.quantity,0);
  const count=cart.reduce((sum,line)=>sum+line.quantity,0);
@@ -96,7 +120,7 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
    <div className="language-wrap"><button className="language-pill" onClick={()=>setLanguageOpen(open=>!open)} aria-label="Choose language" aria-expanded={languageOpen}><span>文</span><b>{languageName}</b><ChevronDown size={14}/></button>{languageOpen&&<div className="language-menu" role="dialog" aria-label="Choose language"><p>{text("भाषा चुनें","Choose language","भाषा चुनीं")}</p>{([{id:"hi",label:"हिन्दी",sub:"Hindi"},{id:"en",label:"English",sub:"अंग्रेज़ी"},{id:"bho",label:"भोजपुरी",sub:"Bhojpuri"}] as const).map(option=><button key={option.id} className={locale===option.id?"selected-language":""} onClick={()=>{setLocale(option.id);setLanguageOpen(false);}}><b>{option.label}</b><small>{option.sub}</small>{locale===option.id&&<span>✓</span>}</button>)}</div>}</div>
    <nav className="desktop-nav"><a href="#shops">{text("दुकानें","Shops","दुकान")}</a><a href="#products">{text("सामान","Products","सामान")}</a><Link href="/shop">{text("दुकानदार","Shopkeeper","दुकानदार")}</Link><Link href="/orders">{text("मेरे ऑर्डर","My orders","हमार ऑर्डर")}</Link><Link href={userEmail?"/account":"/login"} aria-label={userEmail?text("मेरा खाता","My account","हमार खाता"):text("लॉगिन","Sign in","लॉगिन")} className="inline-flex items-center gap-1"><UserRound size={18}/><span>{userEmail?text("खाता","Account","खाता"):text("लॉगिन","Login","लॉगिन")}</span></Link></nav>
    <div className="header-actions nav-actions"><div className="account-wrap"><button className="login-button account-button" aria-label={userEmail?text("खाता मेन्यू","Account menu","खाता मेन्यू"):text("लॉगिन","Sign in","लॉगिन")} aria-expanded={accountMenu} onClick={()=>setAccountMenu(open=>!open)}><UserRound size={19}/><span>{userEmail?text("खाता","Account","खाता"):text("लॉगिन","Login","लॉगिन")}</span><ChevronDown size={14}/></button>{accountMenu&&<div className="account-menu">{userEmail?<><p className="account-email">{userEmail}</p><Link href="/account" onClick={()=>setAccountMenu(false)}>{text("मेरा खाता","My account","हमार खाता")}</Link><Link href="/orders" onClick={()=>setAccountMenu(false)}>{text("मेरे ऑर्डर","My orders","हमार ऑर्डर")}</Link>{isShopPartner&&<Link href="/shop" onClick={()=>setAccountMenu(false)}>{text("मेरी दुकान","My Shop","हमार दुकान")}</Link>}<button onClick={async()=>{const {error}=await createClient().auth.signOut();setAccountMenu(false);if(error){setError(error.message);return;}setCart([]);router.push("/");router.refresh();}}>{text("लॉगआउट","Log out","लॉगआउट")}</button></>:<Link href="/login" onClick={()=>setAccountMenu(false)}>{text("लॉगिन / खाता बनाएँ","Sign in / Create account","लॉगिन / खाता बनाईं")}</Link>}</div>}</div><button className="login-button cart-button" onClick={()=>{setCartOpen(true);setCheckoutDone("");setWalletRedeem(0);}}>{text("कार्ट","Cart","कार्ट")} ({count})</button></div>
-  </div>   <div className="searchbar"><Search size={19}/><input aria-label="सामान खोजें" value={search} onChange={e=>setSearch(e.target.value)} placeholder={text("क्या मँगाना चाहते हैं? जैसे आलू, चावल...","Search products, e.g. rice, potato...","का मँगावे के बा? जइसे आलू, चाउर...")}/><button onClick={()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth"})}>{text("खोजें","Search","खोजीं")}</button></div></header>
+  </div>   <div className="searchbar"><Search size={19}/><input aria-label="सामान खोजें" value={search} onChange={e=>setSearch(e.target.value)} placeholder={text("क्या मँगाना चाहते हैं? जैसे आलू, चावल...","Search products, e.g. atta/aata, rice, potato...","का मँगावे के बा? जइसे आलू, चाउर...")}/><button onClick={()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth"})}>{text("खोजें","Search","खोजीं")}</button></div></header>
   <section className="hero container"><div className="hero-copy"><span className="eyebrow">{text("आपके अपने बाज़ार से","From your local market","रउरा आपन बाजार से")}</span><h1>{locale==="hi"?<>आपके गाँव का बाज़ार,<br/><em>अब आपके घर तक।</em></>:locale==="bho"?<>रउरा गाँव के बाजार,<br/><em>अब रउरा घरे तक।</em></>:<>Your local market,<br/><em>delivered to your home.</em></>}</h1><p>{text("अपने आसपास की दुकानों से रोज़मर्रा का सामान चुनें। कीमत की तुलना करें और अपनी पसंद की दुकान से मँगाएँ।","Shop everyday essentials from nearby stores. Compare prices and choose the shop you trust.","आपन आसपास के दुकान से रोज के सामान चुनीं। दाम के तुलना करीं आ अपना पसंद के दुकान से मँगाईं।")}</p>
 
    <div className="hero-note"><span>✓ {text("अपने बाज़ार की दुकानें","Shops in your market","अपना बाजार के दुकान")}</span><span>✓ {text("एक ही जगह कीमतों की तुलना","Compare prices in one place","एके जगह दाम के तुलना")}</span></div></div>
