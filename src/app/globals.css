@@ -534,3 +534,15 @@ main.min-h-screen.bg-\[\#f5f3ec\] h1,main.min-h-screen.bg-\[\#f5f3ec\] h2,main.m
 .admin-portal button,.admin-portal select,.admin-portal input{transition:box-shadow .15s ease,border-color .15s ease}
 .admin-portal input:focus,.admin-portal select:focus{outline:0;border-color:#28764f;box-shadow:0 0 0 3px rgba(40,118,79,.12)}
 @media(max-width:640px){.admin-portal{padding:14px!important}.admin-order-card>summary{align-items:flex-start}.admin-order-card>summary>div:last-child{text-align:left}.admin-order-card form{width:100%}.admin-order-card form input,.admin-order-card form select{max-width:100%}}
+
+
+/* Customer order history: compact collapsed rows with one clear current status. */
+.orders-page .order-history-card{border-radius:18px;box-shadow:0 3px 12px rgba(24,59,46,.045);transition:border-color .16s ease,box-shadow .16s ease}
+.orders-page .order-history-card[open]{border-color:#a8cbb0;box-shadow:0 8px 22px rgba(24,59,46,.08)}
+.orders-page .order-history-card>summary{list-style:none;cursor:pointer}
+.orders-page .order-history-card>summary::-webkit-details-marker{display:none}
+.orders-page .order-history-card>summary:after{content:"";display:none}
+.orders-page .order-history-card>summary:focus-visible,.orders-page details>summary:focus-visible{outline:3px solid rgba(21,128,61,.22);outline-offset:2px}
+.orders-page details>summary{list-style:none}
+.orders-page details>summary::-webkit-details-marker{display:none}
+@media(max-width:639px){.orders-page .order-history-card>summary{padding:14px}.orders-page .order-history-card>summary>div:last-child{text-align:right}.orders-page .order-history-card .text-lg{font-size:16px}}
