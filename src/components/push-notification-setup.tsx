@@ -33,7 +33,21 @@ export default function PushNotificationSetup({ audience }: { audience: "shop" |
       }
       const registration = await navigator.serviceWorker.getRegistration("/");
       const subscription = await registration?.pushManager.getSubscription();
-      if (active) setStatus(subscription && Notification.permission === "granted" ? "enabled" : "ready");
+      if (subscription && Notification.permission === "granted") {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const { data: savedSubscription } = await (supabase as any)
+            .from("push_subscriptions")
+            .select("id")
+            .eq("user_id", user.id)
+            .eq("endpoint", subscription.endpoint)
+            .maybeSingle();
+          if (active) setStatus(savedSubscription ? "enabled" : "ready");
+          return;
+        }
+      }
+      if (active) setStatus("ready");
     }).catch(() => { if (active) setStatus("ready"); });
     return () => { active = false; };
   }, []);
