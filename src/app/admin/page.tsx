@@ -10,10 +10,10 @@ export default async function AdminLanding(){
  const [{data:shops},{data:submissions},{data:markets},{data:coverageRows},{data:products},{data:profiles},{data:orders},{data:categories},{data:listings},{data:medicalRequests},{data:prescriptions}]=await Promise.all([
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (supabase as any).from("shops").select("id,name,owner_name,phone,address,description,status,market_id,is_medical_shop,doctor_visit_available").order("created_at",{ascending:false}),
-  supabase.from("product_submissions").select("id,name,locale,proposed_unit,brand_name,variant_name,pack_size,parent_product_id,status,created_at,shops(name)").eq("status","pending").order("created_at",{ascending:true}),
+  (supabase as any).from("product_submissions").select("id,name,locale,proposed_unit,brand_name,variant_name,pack_size,parent_product_id,status,created_at,shops(name)").eq("status","pending").order("created_at",{ascending:true}),
   supabase.from("markets").select("id,name,district,village,is_active").order("district"),
   supabase.from("market_delivery_coverage").select("market_id,is_verified,notes,verified_at"),
-  supabase.from("catalogue_products").select("id,default_unit,brand_name,variant_name,pack_size,parent_product_id,product_translations(name,locale)").eq("is_active",true).order("created_at",{ascending:false}).limit(100),
+  (supabase as any).from("catalogue_products").select("id,default_unit,brand_name,variant_name,pack_size,parent_product_id,product_translations(name,locale)").eq("is_active",true).order("created_at",{ascending:false}).limit(100),
   supabase.from("profiles").select("id,full_name,phone,role").order("created_at",{ascending:false}).limit(100),
   supabase.from("orders").select("id,checkout_id,shop_id,status,subtotal,created_at,shops(name),deliveries(status,partner_id),checkouts(delivery_snapshot)").order("created_at",{ascending:false}).limit(100),
   supabase.from("categories").select("id,category_translations(name,locale)").eq("is_active",true).order("sort_order"),
