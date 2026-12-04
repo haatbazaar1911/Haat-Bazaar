@@ -11,7 +11,7 @@ export default async function HomePage() {
     supabase.from("markets").select("id,name,district,village,market_translations(locale,name)").eq("is_active", true).order("district"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("catalogue_products").select(
-      "id,default_unit,category_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,image_path,shops(id,name,market_id,status,is_open,image_path))",
+      "id,default_unit,category_id,brand_name,variant_name,pack_size,parent_product_id,categories!catalogue_products_category_id_fkey(parent_id,category_translations(name,locale)),product_translations(name,locale,search_aliases),shop_listings(id,price,unit,stock_quantity,is_available,status,image_path,shops(id,name,market_id,status,is_open,image_path))",
     ).eq("is_active", true).order("created_at", { ascending: false }).limit(250),
     supabase.from("categories").select("id,icon,parent_id,category_translations(locale,name)").eq("is_active",true).order("sort_order"),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,6 +44,10 @@ export default async function HomePage() {
       en: english?.name ?? "",
       bho: bhojpuri?.name ?? hindi?.name ?? english?.name ?? "",
       unit: product.default_unit,
+      brandName: product.brand_name ?? "",
+      variantName: product.variant_name ?? "",
+      packSize: product.pack_size ?? "",
+      parentProductId: product.parent_product_id ?? null,
       searchTerms: translations.flatMap((translation:any) => [translation.name, ...translation.search_aliases]),
       category: hindiCategory?.name ?? categoryTranslations[0]?.name ?? "अन्य",
       categoryEn: englishCategory?.name ?? "Other",
