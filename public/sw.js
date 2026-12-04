@@ -1,4 +1,4 @@
-const CACHE_NAME = "haat-bazaar-static-v5";
+const CACHE_NAME = "haat-bazaar-static-v6";
 const OFFLINE_URL = "/offline.html";
 
 function offlineResponse() {
@@ -57,9 +57,13 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        const liveResponse = await fetch(request);
-        // A transient origin/server failure should not render a broken HTML page.
-        if (liveResponse.status >= 500) return offlineResponse();
+        const liveResponse = await fetch(request, { cache: "no-store" });
+        // Retry one transient origin failure before showing the offline fallback.
+        if (liveResponse.status >= 500) {
+          const retryResponse = await fetch(request, { cache: "reload" }).catch(() => null);
+          if (retryResponse && retryResponse.status < 500) return retryResponse;
+          return offlineResponse();
+        }
         return liveResponse;
       } catch {
         // Prefer the branded offline page, but never return Response.error():
