@@ -65,6 +65,7 @@ export async function setMarketDeliveryCoverage(formData:FormData){
 }
 
 export async function createShop(formData:FormData){
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const s:any=await adminClient();
  const name=value(formData,"name"),marketId=value(formData,"marketId"),ownerName=value(formData,"ownerName"),ownerEmail=value(formData,"ownerEmail").toLowerCase(),phone=value(formData,"phone"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
  if(!name||!marketId||!ownerEmail)throw new Error("Shop name, market and owner email are required.");
@@ -94,6 +95,7 @@ export async function updateAdminListing(formData:FormData){
 export type ShopUpdateState={status:"idle"|"success"|"error";message:string};
 export async function updateAdminShop(_previous:ShopUpdateState,formData:FormData):Promise<ShopUpdateState>{
  try{
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const s:any=await adminClient();
   const id=value(formData,"shopId"),name=value(formData,"name"),ownerName=value(formData,"ownerName"),ownerEmail=value(formData,"ownerEmail").toLowerCase(),phone=value(formData,"phone"),address=value(formData,"address"),description=value(formData,"description"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
   if(!id||name.length<2||ownerName.length<2||phone.replace(/\D/g,"").length<10||address.length<3||!ownerEmail)throw new Error("Enter complete shop details and a valid owner email.");
@@ -108,6 +110,7 @@ export async function updateAdminShop(_previous:ShopUpdateState,formData:FormDat
 }
 
 export async function adminAddShopListing(formData:FormData){
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const s:any=await adminClient();
  const shopId=value(formData,"shopId"),productId=value(formData,"productId"),price=Number(value(formData,"price")),unit=value(formData,"unit")||"kg";
  if(!shopId||!productId||!Number.isFinite(price)||price<0||!unit||unit.length>32)throw new Error("Select a product and enter a valid price.");
