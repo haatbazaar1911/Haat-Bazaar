@@ -50,7 +50,7 @@ export default async function HomePage() {
       variantName: product.variant_name ?? "",
       packSize: product.pack_size ?? "",
       parentProductId: product.parent_product_id ?? null,
-      searchTerms: translations.flatMap((translation:any) => [translation.name, ...translation.search_aliases]),
+      searchTerms: translations.flatMap((translation:any) => [translation.name, ...(translation.search_aliases??[])]),
       category: hindiCategory?.name ?? categoryTranslations[0]?.name ?? "अन्य",
       categoryEn: englishCategory?.name ?? "Other",
       categoryBho: bhojpuriCategory?.name ?? hindiCategory?.name ?? "अन्य",

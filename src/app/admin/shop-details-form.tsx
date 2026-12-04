@@ -44,10 +44,11 @@ export default function ShopDetailsForm({shop,products}:{shop:Shop;products:Prod
      {products.map(product=><option key={product.id} value={product.id}>{product.product_translations.find(t=>t.locale==="hi")?.name??product.product_translations.find(t=>t.locale==="en")?.name??product.product_translations[0]?.name??"Product"} {[product.brand_name,product.variant_name,product.pack_size].filter(Boolean).join(" · ")}</option>)}
     </select>
     <input name="price" type="number" min="0" step="0.01" required placeholder="₹ Price" className="rounded border p-2 text-xs"/>
-    <input name="unit" defaultValue="kg" required placeholder="Unit" className="rounded border p-2 text-xs"/>
+    <input name="unit" defaultValue="kg" required placeholder="Unit (kg, piece, litre)" className="rounded border p-2 text-xs"/>
+    <label className="grid gap-1 text-xs sm:col-span-2">Product photo (JPG / PNG / WebP, maximum 1 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" className="rounded border p-2 text-xs"/></label>
     <button className="rounded border border-[#174c38] px-3 py-2 text-xs font-semibold text-[#174c38]">दुकान में जोड़ें</button>
    </form>
-   <p className="mt-1 text-[11px] text-stone-500">Product इस दुकान की active listing के रूप में जुड़ जाएगा; कीमत और उपलब्धता बाद में भी बदली जा सकती है।</p>
+   <p className="mt-1 text-[11px] text-stone-500">Product इस दुकान की active listing के रूप में जुड़ जाएगा। फोटो अपलोड करने पर ग्राहक को वही फोटो दिखाई देगी। फोटो optional है और 1 MB से बड़ी नहीं हो सकती।</p>
   </details>
  </>;
 }
