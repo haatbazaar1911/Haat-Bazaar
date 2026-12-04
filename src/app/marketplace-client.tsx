@@ -9,7 +9,6 @@ import { createClient } from "@/lib/supabase/client";
 import MedicalAssistance from "@/components/medical-assistance";
 import ReferralShareButton from "@/components/referral-share-button";
 import CustomerOrderTracker from "@/components/customer-order-tracker";
-import CustomerOrderTracker from "@/components/customer-order-tracker";
 
 type Market={id:string;name:string;district:string;village:string;market_translations?:{locale:string;name:string}[]};
 type ShopOption={id:string;listingId:string;name:string;price:number;unit:string;available:boolean;marketId:string;imageUrl?:string|null;productImageUrl?:string|null};
