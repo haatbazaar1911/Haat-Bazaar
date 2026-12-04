@@ -546,3 +546,11 @@ main.min-h-screen.bg-\[\#f5f3ec\] h1,main.min-h-screen.bg-\[\#f5f3ec\] h2,main.m
 .orders-page details>summary{list-style:none}
 .orders-page details>summary::-webkit-details-marker{display:none}
 @media(max-width:639px){.orders-page .order-history-card>summary{padding:14px}.orders-page .order-history-card>summary>div:last-child{text-align:right}.orders-page .order-history-card .text-lg{font-size:16px}}
+
+
+/* Prominent shop-owner shortcut on the signed-in marketplace home. */
+.shop-owner-home-card{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:18px;padding:19px 22px;border:1px solid #cfe0d1;border-radius:20px;background:linear-gradient(110deg,#edf6ee 0%,#fffdf8 82%);box-shadow:0 8px 22px rgba(23,76,56,.07)}
+.shop-owner-home-card h2{margin:5px 0 3px;color:#174c38;font-size:19px;font-weight:800}
+.shop-owner-home-card p{margin:0;color:#65736a;font-size:12px;line-height:1.6}
+.shop-owner-home-card>a{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;padding:12px 16px;border-radius:12px;background:#174c38;color:white;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 4px 10px rgba(23,76,56,.16)}
+@media(max-width:640px){.shop-owner-home-card{align-items:stretch;flex-direction:column;padding:16px}.shop-owner-home-card>a{width:100%}}
