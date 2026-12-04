@@ -8,6 +8,7 @@ import { MapPin, Search, ShoppingBasket, Store, Truck, X, Plus, Minus, ChevronDo
 import { createClient } from "@/lib/supabase/client";
 import MedicalAssistance from "@/components/medical-assistance";
 import ReferralShareButton from "@/components/referral-share-button";
+import CustomerOrderTracker from "@/components/customer-order-tracker";
 
 type Market={id:string;name:string;district:string;village:string;market_translations?:{locale:string;name:string}[]};
 type ShopOption={id:string;listingId:string;name:string;price:number;unit:string;available:boolean;marketId:string;imageUrl?:string|null;productImageUrl?:string|null};
@@ -24,7 +25,7 @@ const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्य�
 
 type Category={id:string;icon:string;names:Record<string,string>;childIds?:string[]};
 type MedicalShop={id:string;name:string;phone:string|null;address:string|null;village:string;marketId:string;doctorVisit:boolean};
-export default function MarketplaceClient({markets,products,categories,medicalShops,savedAddresses,userEmail,referralCode,isShopPartner}:{markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[];savedAddresses:SavedAddress[];userEmail:string|null;userName:string;referralCode:string;isShopPartner:boolean}) {
+export default function MarketplaceClient({customerId,markets,products,categories,medicalShops,savedAddresses,userEmail,referralCode,isShopPartner}:{customerId:string|null;markets:Market[];products:Product[];categories:Category[];medicalShops:MedicalShop[];savedAddresses:SavedAddress[];userEmail:string|null;userName:string;referralCode:string;isShopPartner:boolean}) {
  const router=useRouter();
  const hydrated=useRef(false);
  const [marketId,setMarketId]=useState(markets.find(m=>m.village.toLocaleLowerCase()==="rampur")?.id??markets[0]?.id??"");
@@ -117,11 +118,12 @@ export default function MarketplaceClient({markets,products,categories,medicalSh
    });
    if(checkoutError)throw checkoutError;
    if(!checkoutId)throw new Error("Checkout could not be created. Please try again.");
-   setCheckoutDone(checkoutId);setCart([]);setWalletRedeem(0);setWalletBalance(current=>Math.max(0,current-appliedWalletRedeem));
+   setCheckoutDone(checkoutId);window.dispatchEvent(new Event("haat-bazaar-order-placed"));setCart([]);setWalletRedeem(0);setWalletBalance(current=>Math.max(0,current-appliedWalletRedeem));
   }catch(err){setError(err instanceof Error?err.message:text("ऑर्डर दर्ज नहीं हो सका।","Could not place your order.","ऑर्डर दर्ज ना हो सकल।"));}
   finally{setBusy(false);}
  }
  return <main className="marketplace-shell min-h-screen">
+  <CustomerOrderTracker customerId={customerId}/>
   <header className="topbar"><div className="container nav-inner">
    <Link href="/" className="brand"><span className="brand-mark">हात</span><span>Haat <b>Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></span></Link>
    <div className="market-wrap"><button className="market-pill" onClick={()=>setMarketMenu(!marketMenu)}><MapPin size={16}/><span><small>{text("आपका बाज़ार","Your market","रउरा बाजार")}</small><b>{market?(marketLabel(market)):text("बाज़ार चुनें","Choose a market","बाजार चुनीं")}</b></span><ChevronDown size={14}/></button>{marketMenu&&<div className="market-menu">{markets.map(m=><button key={m.id} onClick={()=>{setMarketId(m.id);setCart(current=>current.filter(line=>line.shop.marketId===m.id));setMarketMenu(false);}}>{marketLabel(m)} · {m.village}</button>)}</div>}</div>
