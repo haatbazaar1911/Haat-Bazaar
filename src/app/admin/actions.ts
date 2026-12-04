@@ -163,7 +163,7 @@ export async function adminCreateShopProduct(formData:FormData){
  const price=Number(value(formData,"price")),stock=Number(value(formData,"stockQuantity")),unit=value(formData,"unit")||"kg";
  if(!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0||!unit||unit.length>32)throw new Error("Enter a valid price, stock quantity and unit.");
  const productId=await createTrilingualProduct(s,formData);
- const available=value(formData,"available")!=="false";
+ const available=value(formData,"available")==="true"&&stock>0;
  const {data:listing,error}=await s.from("shop_listings").upsert({
   shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,
   is_available:available,status:available?"active":"out_of_stock"
