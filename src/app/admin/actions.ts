@@ -113,11 +113,23 @@ export async function adminAddShopListing(formData:FormData){
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const s:any=await adminClient();
  const shopId=value(formData,"shopId"),productId=value(formData,"productId"),price=Number(value(formData,"price")),unit=value(formData,"unit")||"kg";
+ const image=formData.get("image");
  if(!shopId||!productId||!Number.isFinite(price)||price<0||!unit||unit.length>32)throw new Error("Select a product and enter a valid price.");
+ if(image instanceof File&&image.size>0&&(image.size>1024*1024||!["image/jpeg","image/png","image/webp"].includes(image.type)))throw new Error("Choose a JPG, PNG or WebP image up to 1 MB.");
  const {data:shop,error:shopError}=await s.from("shops").select("id,status").eq("id",shopId).maybeSingle();
  if(shopError||!shop||shop.status!=="approved")throw new Error("Only approved shops can list products.");
- const {error}=await s.from("shop_listings").upsert({shop_id:shopId,product_id:productId,price,unit,stock_quantity:999999,is_available:true,status:"active"},{onConflict:"shop_id,product_id"});
- if(error)throw new Error(error.message);
+ const {data:existing}=await s.from("shop_listings").select("id,image_path").eq("shop_id",shopId).eq("product_id",productId).maybeSingle();
+ const {data:listing,error}=await s.from("shop_listings").upsert({shop_id:shopId,product_id:productId,price,unit,stock_quantity:999999,is_available:true,status:"active"},{onConflict:"shop_id,product_id"}).select("id,image_path").single();
+ if(error||!listing)throw new Error(error?.message??"Could not add product.");
+ if(image instanceof File&&image.size>0){
+  const ext=image.type==="image/jpeg"?"jpg":image.type==="image/png"?"png":"webp";
+  const path=`${shopId}/products/${listing.id}-${Date.now()}.${ext}`;
+  const {error:uploadError}=await s.storage.from("marketplace-images").upload(path,image,{contentType:image.type,upsert:false});
+  if(uploadError)throw new Error(uploadError.message);
+  const {error:updateError}=await s.from("shop_listings").update({image_path:path}).eq("id",listing.id).eq("shop_id",shopId);
+  if(updateError){await s.storage.from("marketplace-images").remove([path]);throw new Error(updateError.message);}
+  if(existing?.image_path)await s.storage.from("marketplace-images").remove([existing.image_path]);
+ }
  revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
 }
 
