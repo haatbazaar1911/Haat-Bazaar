@@ -90,5 +90,5 @@ export default async function HomePage() {
   }));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const medicalShops=(medicalRows??[]).map((shop:any)=>({id:shop.id,name:shop.name,phone:shop.phone,address:shop.address,village:shop.address??"",marketId:shop.market_id,doctorVisit:shop.doctor_visit_available,imageUrl:shop.image_path?supabase.storage.from("marketplace-images").getPublicUrl(shop.image_path).data.publicUrl:null}));
-  return <MarketplaceClient markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} savedAddresses={savedAddresses ?? []} userEmail={user?.email ?? null} userName={String(user?.user_metadata?.full_name ?? "")} referralCode={profile?.referral_code ?? ""} isShopPartner={Boolean(shopMemberships?.length || profile?.role === "shopkeeper") } />;
+  return <MarketplaceClient customerId={user?.id ?? null} markets={markets ?? []} products={mapped} categories={mappedCategories} medicalShops={medicalShops} savedAddresses={savedAddresses ?? []} userEmail={user?.email ?? null} userName={String(user?.user_metadata?.full_name ?? "")} referralCode={profile?.referral_code ?? ""} isShopPartner={Boolean(shopMemberships?.length || profile?.role === "shopkeeper") } />;
 }
