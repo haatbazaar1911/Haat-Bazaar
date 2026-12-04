@@ -15,6 +15,8 @@ export default function PwaRegister() {
     let timer: number | undefined;
     let serviceWorkerReady = false;
     let pendingPrompt: InstallPromptEvent | null = null;
+    let reloadedForUpdate = false;
+    const hadController = "serviceWorker" in navigator && Boolean(navigator.serviceWorker.controller);
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
@@ -24,35 +26,47 @@ export default function PwaRegister() {
       setShow(true);
     };
 
-    // Register and wait for an active controller before suggesting installation.
-    // This prevents users installing an app whose first launch has no worker yet.
-    const ready = "serviceWorker" in navigator && process.env.NODE_ENV === "production"
-      ? navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
-          .then(() => navigator.serviceWorker.ready)
-          .then(() => { serviceWorkerReady = true; if (pendingPrompt) setInstallEvent(pendingPrompt); })
-          .catch((error: unknown) => console.error("Haat Bazaar service worker could not become ready:", error))
-      : Promise.resolve();
-
-    if (!standalone && !sessionStorage.getItem("haat-install-dismissed")) {
-      void ready.finally(() => {
-        if (cancelled) return;
-        timer = window.setTimeout(revealInstallHelp, 1800);
-      });
-    }
-
     const onPrompt = (event: Event) => {
       event.preventDefault();
       pendingPrompt = event as InstallPromptEvent;
       if (serviceWorkerReady) setInstallEvent(pendingPrompt);
     };
-    window.addEventListener("beforeinstallprompt", onPrompt);
     const onInstalled = () => { setShow(false); setInstallEvent(null); };
+    const onControllerChange = () => {
+      // If an installed app receives a new worker, reload once so it never
+      // mixes HTML from one release with cached JavaScript from another.
+      if (hadController && !reloadedForUpdate && navigator.serviceWorker.controller) {
+        reloadedForUpdate = true;
+        window.location.reload();
+      }
+    };
+
+    window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+      // Service-worker registration is deliberately non-blocking: the marketplace
+      // must render normally even if browser storage or worker setup is unavailable.
+      void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .then((registration) => registration.update().catch(() => undefined))
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => {
+          serviceWorkerReady = true;
+          if (pendingPrompt) setInstallEvent(pendingPrompt);
+        })
+        .catch((error: unknown) => console.error("Haat Bazaar service worker could not become ready:", error));
+    }
+
+    if (!standalone && !sessionStorage.getItem("haat-install-dismissed")) {
+      timer = window.setTimeout(revealInstallHelp, 1800);
+    }
+
     return () => {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
+      if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
     };
   }, []);
 

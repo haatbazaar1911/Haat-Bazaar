@@ -38,7 +38,7 @@ export default function CustomerOrderTracker({ customerId }: { customerId: strin
   useEffect(() => {
     if (!customerId) return;
     const supabase = createClient();
-    void refresh();
+    void Promise.resolve().then(() => refresh());
     const channel = supabase.channel("customer-order-tracker-" + customerId)
       .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => { void refresh(); })
       .subscribe();

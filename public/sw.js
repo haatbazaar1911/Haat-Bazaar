@@ -1,4 +1,4 @@
-const CACHE_NAME = "haat-bazaar-static-v6";
+const CACHE_NAME = "haat-bazaar-static-v7";
 const OFFLINE_URL = "/offline.html";
 
 function offlineResponse() {
