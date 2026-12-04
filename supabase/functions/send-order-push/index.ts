@@ -68,7 +68,7 @@ Deno.serve(async (request: Request) => {
         body: audience === "admin"
           ? `Order #${shortOrderId} at ${shopName} · ₹${amount}`
           : `Order #${shortOrderId} · ₹${amount}`,
-        url: audience === "admin" ? "/admin" : "/shop",
+        url: audience === "admin" ? "/admin#orders" : "/shop#orders",
         tag: `haat-bazaar-order-${order.id}`,
         orderId: order.id,
       };

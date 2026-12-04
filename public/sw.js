@@ -1,4 +1,4 @@
-const CACHE_NAME = "haat-bazaar-static-v8";
+const CACHE_NAME = "haat-bazaar-static-v9";
 const OFFLINE_URL = "/offline.html";
 
 function offlineResponse() {
@@ -145,24 +145,41 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil((async () => {
+    const data = event.notification.data ?? {};
     let target;
     try {
-      target = new URL(event.notification.data?.url ?? "/", self.location.origin);
-      if (target.origin !== self.location.origin) target = new URL("/", self.location.origin);
+      const requested = new URL(typeof data.url === "string" ? data.url : "/", self.location.origin);
+      // Only navigate to the two authenticated dashboards that receive order alerts.
+      const allowedPath = requested.pathname === "/admin" || requested.pathname === "/shop";
+      target = allowedPath && requested.origin === self.location.origin
+        ? requested
+        : new URL("/", self.location.origin);
     } catch {
       target = new URL("/", self.location.origin);
     }
+
+    // Open a clean top-level navigation instead of navigating a possibly stale
+    // Next.js/PWA window. This avoids carrying a broken client-side route state
+    // from the page that happened to be open when the push arrived.
+    try {
+      const opened = await self.clients.openWindow(target.href);
+      if (opened) return await opened.focus();
+    } catch {
+      // Some browsers may refuse a new window; use an existing same-origin app.
+    }
+
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url.startsWith(self.location.origin)) {
-        try {
-          await client.navigate(target.href);
-          return await client.focus();
-        } catch {
-          // Open a fresh window if the existing app window cannot be navigated.
-        }
+    const existing = windows.find((client) => {
+      try { return new URL(client.url).origin === self.location.origin; } catch { return false; }
+    });
+    if (existing) {
+      try {
+        await existing.navigate(target.href);
+        return await existing.focus();
+      } catch {
+        return existing.focus();
       }
     }
-    return self.clients.openWindow(target.href);
+    return undefined;
   })());
 });
