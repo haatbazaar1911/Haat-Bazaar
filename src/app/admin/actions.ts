@@ -20,7 +20,8 @@ export async function createMarket(formData:FormData){
 const PRODUCT_IMAGE_LIMIT=1024*1024;
 const PRODUCT_IMAGE_TYPES:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 function optionalProductImage(formData:FormData){const image=formData.get("image");if(!(image instanceof File)||image.size===0)return null;if(image.size>PRODUCT_IMAGE_LIMIT||!PRODUCT_IMAGE_TYPES[image.type])throw new Error("Choose a JPG, PNG or WebP image up to 1 MB.");return image;}
-async function createTrilingualProduct(s:any,formData:FormData){
+type AdminSupabaseClient = Awaited<ReturnType<typeof adminClient>>;
+async function createTrilingualProduct(s:AdminSupabaseClient,formData:FormData){
  const names={en:value(formData,"name_en"),hi:value(formData,"name_hi"),bho:value(formData,"name_bho")};
  const unit=value(formData,"unit")||"kg",image=optionalProductImage(formData);
  if(names.en.length<2||!names.hi||!names.bho||!unit||unit.length>32)throw new Error("Enter the product name in English, Hindi and Bhojpuri, plus a valid unit.");
@@ -46,7 +47,7 @@ async function createTrilingualProduct(s:any,formData:FormData){
  return productId as string;
 }
 export async function createCatalogueProduct(formData:FormData){
- const s:any=await adminClient();
+ const s=await adminClient();
  await createTrilingualProduct(s,formData);
  revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/");
 }
@@ -155,7 +156,7 @@ export async function adminAddShopListing(formData:FormData){
 }
 
 export async function adminCreateShopProduct(formData:FormData){
- const s:any=await adminClient();
+ const s=await adminClient();
  const shopId=value(formData,"shopId");
  if(!shopId)throw new Error("Select a shop.");
  const {data:shop,error:shopError}=await s.from("shops").select("id,status").eq("id",shopId).maybeSingle();
