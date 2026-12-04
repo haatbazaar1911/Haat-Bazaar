@@ -11,7 +11,7 @@ export default async function ShopLanding({searchParams}:{searchParams:Promise<{
  const params=await searchParams;const catalogueSearch=(params.catalogueSearch??"").trim().toLocaleLowerCase();const selectedCategory=params.categoryId??"";const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login?next=%2Fshop");
  const [{data:memberships,error:membershipError},{data:products},{data:profile}]=await Promise.all([
   (supabase as any).from("shop_members").select("shop_id,membership_role").eq("user_id",user.id).order("created_at",{ascending:false}),
-  supabase.from("catalogue_products").select("id,category_id,default_unit,brand_name,variant_name,pack_size,parent_product_id,product_translations(name,locale,search_aliases)").eq("is_active",true).order("created_at",{ascending:false}).limit(200),
+  (supabase as any).from("catalogue_products").select("id,category_id,default_unit,brand_name,variant_name,pack_size,parent_product_id,product_translations(name,locale,search_aliases)").eq("is_active",true).order("created_at",{ascending:false}).limit(200),
   supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle()
  ]);
  if(membershipError)console.error("Shop membership lookup failed:",membershipError.message);
