@@ -18,7 +18,7 @@ type WalletRpcClient={rpc:(name:string)=>Promise<{data:{wallet_balance?:number}|
 type CheckoutRpcClient={rpc:(name:string,args:Record<string,unknown>)=>Promise<{data:string|null;error:{message:string}|null}>};
 const SEARCH_SYNONYMS:Record<string,string>={ata:"atta",aata:"atta",aataa:"atta",atta:"atta"};
 function normalizeSearch(value:string){
- return value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu," ").replace(/\\s+/g," ").trim();
+ return value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
 }
 const emojiFor=(name:string)=>/आलू|potato/i.test(name)?"🥔":/प्याज|onion/i.test(name)?"🧅":/टमाटर|tomato/i.test(name)?"🍅":/चावल|rice/i.test(name)?"🍚":/दूध|milk/i.test(name)?"🥛":/केला|banana/i.test(name)?"🍌":/आटा|flour/i.test(name)?"🌾":"🛒";
 
