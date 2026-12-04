@@ -77,7 +77,7 @@ export default async function HomePage() {
       if(candidate.parent_id===category.id)return true;
       const rootName=englishCategoryName(category);
       const childName=englishCategoryName(candidate);
-      if(rootName==="vegetables")return /vegetable|leafy greens|potato\\s*&\\s*onion|tomato\\s*&\\s*chilli/.test(childName);
+      if(rootName==="vegetables")return /vegetable|leafy greens|potato\s*&\s*onion|tomato\s*&\s*chilli/.test(childName);
       if(rootName==="fruits")return /fruit/.test(childName);
       return false;
     }).map((candidate:any)=>candidate.id),
