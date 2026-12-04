@@ -10,6 +10,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // A 1 MB image arrives inside a multipart Server Action request with
+  // additional form fields and protocol overhead. Keep the image's own
+  // 1 MB validation in admin/actions.ts, while allowing that request through.
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "2mb",
+    },
+  },
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
