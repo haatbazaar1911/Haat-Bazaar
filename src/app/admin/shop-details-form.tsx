@@ -5,7 +5,7 @@ import {adminAddShopListing,adminCreateShopProduct,updateAdminShop} from "./acti
 import type {ShopUpdateState} from "./actions";
 
 type Product={
- id:string;default_unit:string;brand_name:string|null;variant_name:string|null;pack_size:string|null;
+ id:string;default_unit:string;brand_name:string|null;variant_name:string|null;pack_size:string|null;parent_product_id:string|null;
  product_translations:{name:string;locale:string}[];
 };
 type Category={id:string;category_translations:{name:string;locale:string}[]};
@@ -65,11 +65,12 @@ export default function ShopDetailsForm({shop,products,categories}:{shop:Shop;pr
     <label className="grid gap-1 text-xs">Brand (optional)<input name="brandName" maxLength={100} className="rounded border p-2 text-sm"/></label>
     <label className="grid gap-1 text-xs">Variant / type<input name="variantName" maxLength={120} className="rounded border p-2 text-sm"/></label>
     <label className="grid gap-1 text-xs">Pack size<input name="packSize" maxLength={40} placeholder="e.g. 1 kg / 500 ml" className="rounded border p-2 text-sm"/></label>
+    <label className="grid gap-1 text-xs">Parent product (optional)<select name="parentProductId" defaultValue="" className="rounded border bg-white p-2 text-sm"><option value="">Main product</option>{products.filter(product=>!product.parent_product_id).map(product=><option key={product.id} value={product.id}>{product.product_translations.find(t=>t.locale==="en")?.name??product.product_translations[0]?.name??"Product"}</option>)}</select></label>
     <label className="grid gap-1 text-xs sm:col-span-2">Description (English)<textarea name="description_en" rows={2} className="rounded border p-2 text-sm"/></label>
     <label className="grid gap-1 text-xs">विवरण हिन्दी<textarea name="description_hi" rows={2} className="rounded border p-2 text-sm"/></label>
     <label className="grid gap-1 text-xs">विवरण भोजपुरी<textarea name="description_bho" rows={2} className="rounded border p-2 text-sm"/></label>
     <label className="grid gap-1 text-xs sm:col-span-2">Product image (JPG / PNG / WebP, max 1 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" className="rounded border p-2 text-sm"/></label>
-    <label className="flex items-center gap-2 text-xs sm:col-span-2"><input type="checkbox" name="available" value="true" defaultChecked/> Available for customers</label>
+    <label className="grid gap-1 text-xs sm:col-span-2">Listing status<select name="available" defaultValue="true" className="rounded border bg-white p-2 text-sm"><option value="true">Available</option><option value="false">Out of stock / hidden</option></select></label>
     <button className="rounded bg-[#174c38] px-4 py-2 text-sm font-semibold text-white sm:col-span-2">Product बनाएं और इस दुकान में जोड़ें</button>
    </form>
    <p className="mt-1 text-[11px] text-stone-500">यह product Master catalogue में भी सुरक्षित होगा, तीनों भाषाओं के नाम के साथ। Photo optional है और 1 MB की सीमा लागू है।</p>
