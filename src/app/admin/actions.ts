@@ -96,7 +96,7 @@ export async function updateAdminShop(_previous:ShopUpdateState,formData:FormDat
  try{
   const s:any=await adminClient();
   const id=value(formData,"shopId"),name=value(formData,"name"),ownerName=value(formData,"ownerName"),ownerEmail=value(formData,"ownerEmail").toLowerCase(),phone=value(formData,"phone"),address=value(formData,"address"),description=value(formData,"description"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
-  if(!id||name.length<2||ownerName.length<2||phone.replace(/\\D/g,"").length<10||address.length<3||!ownerEmail)throw new Error("Enter complete shop details and a valid owner email.");
+  if(!id||name.length<2||ownerName.length<2||phone.replace(/\D/g,"").length<10||address.length<3||!ownerEmail)throw new Error("Enter complete shop details and a valid owner email.");
   if(isMedicalShop&&!phone)throw new Error("Medical shops must have a contact phone number.");
   const {error:ownerError}=await s.rpc("admin_set_shop_owner_email",{p_shop_id:id,p_owner_email:ownerEmail});
   if(ownerError)throw new Error(ownerError.message);
