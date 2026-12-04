@@ -18,12 +18,23 @@ export async function createMarket(formData:FormData){
  revalidatePath("/admin");revalidatePath("/shop");
 }
 const PRODUCT_IMAGE_LIMIT=1024*1024;
-const PRODUCT_IMAGE_TYPES:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
-function optionalProductImage(formData:FormData){const image=formData.get("image");if(!(image instanceof File)||image.size===0)return null;if(image.size>PRODUCT_IMAGE_LIMIT||!PRODUCT_IMAGE_TYPES[image.type])throw new Error("Choose a JPG, PNG or WebP image up to 1 MB.");return image;}
+type ProductImage={file:File;contentType:"image/jpeg"|"image/png"|"image/webp";extension:"jpg"|"png"|"webp"};
+async function optionalProductImage(formData:FormData):Promise<ProductImage|null>{
+ const file=formData.get("image");
+ if(!(file instanceof File)||file.size===0)return null;
+ if(file.size>PRODUCT_IMAGE_LIMIT)throw new Error("Image must be 1 MB or smaller. Please choose a smaller photo.");
+ const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
+ let contentType:ProductImage["contentType"],extension:ProductImage["extension"];
+ if(bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff){contentType="image/jpeg";extension="jpg";}
+ else if(bytes.length>=8&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47&&bytes[4]===0x0d&&bytes[5]===0x0a&&bytes[6]===0x1a&&bytes[7]===0x0a){contentType="image/png";extension="png";}
+ else if(bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==="RIFF"&&String.fromCharCode(...bytes.slice(8,12))==="WEBP"){contentType="image/webp";extension="webp";}
+ else throw new Error("Please choose a genuine JPG, PNG or WebP image (maximum 1 MB).");
+ return {file,contentType,extension};
+}
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function createTrilingualProduct(s:any,formData:FormData){
  const names={en:value(formData,"name_en"),hi:value(formData,"name_hi"),bho:value(formData,"name_bho")};
- const unit=value(formData,"unit")||"kg",image=optionalProductImage(formData);
+ const unit=value(formData,"unit")||"kg",image=await optionalProductImage(formData);
  if(names.en.length<2||!names.hi||!names.bho||!unit||unit.length>32)throw new Error("Enter the product name in English, Hindi and Bhojpuri, plus a valid unit.");
  const {data:productId,error}=await s.rpc("admin_create_catalogue_product_trilingual",{
   p_name_en:names.en,p_name_hi:names.hi,p_name_bho:names.bho,p_unit:unit,
