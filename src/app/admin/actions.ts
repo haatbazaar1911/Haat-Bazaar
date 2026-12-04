@@ -17,16 +17,37 @@ export async function createMarket(formData:FormData){
  if(translationError)throw new Error(translationError.message);
  revalidatePath("/admin");revalidatePath("/shop");
 }
-export async function createCatalogueProduct(formData:FormData){
- const s=await adminClient();
- const rpcClient=s as unknown as {rpc:(name:string,args:Record<string,unknown>)=>Promise<{error:{message:string}|null}>};
- const {error}=await rpcClient.rpc("admin_create_catalogue_variant",{
-  p_name:value(formData,"name"),p_locale:value(formData,"locale")||"hi",p_unit:value(formData,"unit")||"kg",
-  p_category_id:value(formData,"categoryId")||undefined,p_description:value(formData,"description")||undefined,
-  p_brand_name:value(formData,"brandName")||null,p_variant_name:value(formData,"variantName")||null,
-  p_pack_size:value(formData,"packSize")||null,p_parent_product_id:value(formData,"parentProductId")||null
+const PRODUCT_IMAGE_LIMIT=1024*1024;
+const PRODUCT_IMAGE_TYPES:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+function optionalProductImage(formData:FormData){const image=formData.get("image");if(!(image instanceof File)||image.size===0)return null;if(image.size>PRODUCT_IMAGE_LIMIT||!PRODUCT_IMAGE_TYPES[image.type])throw new Error("Choose a JPG, PNG or WebP image up to 1 MB.");return image;}
+async function createTrilingualProduct(s:any,formData:FormData){
+ const names={en:value(formData,"name_en"),hi:value(formData,"name_hi"),bho:value(formData,"name_bho")};
+ const unit=value(formData,"unit")||"kg",image=optionalProductImage(formData);
+ if(names.en.length<2||!names.hi||!names.bho||!unit||unit.length>32)throw new Error("Enter the product name in English, Hindi and Bhojpuri, plus a valid unit.");
+ const {data:productId,error}=await s.rpc("admin_create_catalogue_product_trilingual",{
+  p_name_en:names.en,p_name_hi:names.hi,p_name_bho:names.bho,p_unit:unit,
+  p_category_id:value(formData,"categoryId")||null,
+  p_description_en:value(formData,"description_en")||null,
+  p_description_hi:value(formData,"description_hi")||null,
+  p_description_bho:value(formData,"description_bho")||null,
+  p_brand_name:value(formData,"brandName")||null,
+  p_variant_name:value(formData,"variantName")||null,
+  p_pack_size:value(formData,"packSize")||null,
+  p_parent_product_id:value(formData,"parentProductId")||null
  });
- if(error)throw new Error(error.message);
+ if(error||!productId)throw new Error(error?.message??"Could not create catalogue product.");
+ if(image){
+  const path=`${productId}/catalogue/${Date.now()}.${PRODUCT_IMAGE_TYPES[image.type]}`;
+  const {error:uploadError}=await s.storage.from("marketplace-images").upload(path,image,{contentType:image.type,upsert:false});
+  if(uploadError)throw new Error(uploadError.message);
+  const {error:imageError}=await s.rpc("admin_set_catalogue_product_image",{p_product_id:productId,p_image_path:path});
+  if(imageError){await s.storage.from("marketplace-images").remove([path]);throw new Error(imageError.message);}
+ }
+ return productId as string;
+}
+export async function createCatalogueProduct(formData:FormData){
+ const s:any=await adminClient();
+ await createTrilingualProduct(s,formData);
  revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/");
 }
 export async function setProfileRole(formData:FormData){const s=await adminClient();const {error}=await s.rpc("admin_set_profile_role",{p_user_id:value(formData,"userId"),p_role:value(formData,"role")});if(error)throw new Error(error.message);revalidatePath("/admin");}
@@ -129,6 +150,32 @@ export async function adminAddShopListing(formData:FormData){
   const {error:updateError}=await s.from("shop_listings").update({image_path:path}).eq("id",listing.id).eq("shop_id",shopId);
   if(updateError){await s.storage.from("marketplace-images").remove([path]);throw new Error(updateError.message);}
   if(existing?.image_path)await s.storage.from("marketplace-images").remove([existing.image_path]);
+ }
+ revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
+}
+
+export async function adminCreateShopProduct(formData:FormData){
+ const s:any=await adminClient();
+ const shopId=value(formData,"shopId");
+ if(!shopId)throw new Error("Select a shop.");
+ const {data:shop,error:shopError}=await s.from("shops").select("id,status").eq("id",shopId).maybeSingle();
+ if(shopError||!shop||shop.status!=="approved")throw new Error("Only approved shops can list products.");
+ const price=Number(value(formData,"price")),stock=Number(value(formData,"stockQuantity")),unit=value(formData,"unit")||"kg";
+ if(!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0||!unit||unit.length>32)throw new Error("Enter a valid price, stock quantity and unit.");
+ const productId=await createTrilingualProduct(s,formData);
+ const available=value(formData,"available")==="true"&&stock>0;
+ const {data:listing,error}=await s.from("shop_listings").upsert({
+  shop_id:shopId,product_id:productId,price,unit,stock_quantity:stock,
+  is_available:available,status:available?"active":"out_of_stock"
+ },{onConflict:"shop_id,product_id"}).select("id").single();
+ if(error||!listing)throw new Error(error?.message??"Product was created but its shop listing could not be saved.");
+ const image=formData.get("image");
+ if(image instanceof File&&image.size>0){
+  const {data:product}=await s.from("catalogue_products").select("image_path").eq("id",productId).maybeSingle();
+  if(product?.image_path){
+   const {error:imageError}=await s.from("shop_listings").update({image_path:product.image_path}).eq("id",listing.id).eq("shop_id",shopId);
+   if(imageError)throw new Error(imageError.message);
+  }
  }
  revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
 }
