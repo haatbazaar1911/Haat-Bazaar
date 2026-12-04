@@ -66,7 +66,7 @@ export default async function HomePage() {
         marketId: listing.shops!.market_id,
       })),
     };
-  }).filter((product:any) => product.shops.length > 0);
+  }).filter((product:any) => product.shops.length > 0 || (rows??[]).some((candidate:any) => candidate.parent_product_id === product.id && (candidate.shop_listings??[]).some((listing:any) => listing.status === "active" && listing.is_available && listing.shops?.status === "approved" && listing.shops.is_open)));
 
   if (error) {
     console.error("Marketplace catalogue query failed:", error.message);

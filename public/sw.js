@@ -1,4 +1,4 @@
-const CACHE_NAME = "haat-bazaar-static-v4";
+const CACHE_NAME = "haat-bazaar-static-v5";
 const OFFLINE_URL = "/offline.html";
 
 function offlineResponse() {
@@ -57,7 +57,10 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        return await fetch(request);
+        const liveResponse = await fetch(request);
+        // A transient origin/server failure should not render a broken HTML page.
+        if (liveResponse.status >= 500) return offlineResponse();
+        return liveResponse;
       } catch {
         // Prefer the branded offline page, but never return Response.error():
         // that produces the browser's generic "page couldn't load" screen.

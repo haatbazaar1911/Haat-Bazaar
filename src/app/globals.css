@@ -512,3 +512,11 @@ main.min-h-screen.bg-\[\#f5f3ec\] h1,main.min-h-screen.bg-\[\#f5f3ec\] h2,main.m
   .marketplace-shell .price-row button{border-radius:9px}
 }
 @media(prefers-reduced-motion:reduce){.marketplace-shell .choice-modal{animation:none}}
+
+/* Product brand and variant comparison */
+.variant-choice{margin-top:14px;padding:14px;border:1px solid #dce9df;border-radius:16px;background:linear-gradient(145deg,#f6fbf7,#fff)}
+.variant-choice>div:first-child{color:#174c38;font-size:14px}
+.variant-choice .shop-choice{padding:10px 0}
+.variant-choice .shop-choice:last-child{border-bottom:0;padding-bottom:0}
+.variant-choice .shop-choice button{flex-shrink:0;border:0;border-radius:10px;background:#174c38;color:#fff;padding:9px 12px;font-size:12px;font-weight:700}
+.variant-choice .shop-choice button:disabled{opacity:.5}
