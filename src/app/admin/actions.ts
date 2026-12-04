@@ -65,15 +65,13 @@ export async function setMarketDeliveryCoverage(formData:FormData){
 }
 
 export async function createShop(formData:FormData){
- // eslint-disable-next-line @typescript-eslint/no-explicit-any
  const s:any=await adminClient();
- const name=value(formData,"name"),marketId=value(formData,"marketId"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
- if(!name||!marketId)throw new Error("Shop name and market are required.");
+ const name=value(formData,"name"),marketId=value(formData,"marketId"),ownerName=value(formData,"ownerName"),ownerEmail=value(formData,"ownerEmail").toLowerCase(),phone=value(formData,"phone"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
+ if(!name||!marketId||!ownerEmail)throw new Error("Shop name, market and owner email are required.");
  if(isMedicalShop&&!phone)throw new Error("Medical shop phone number is required.");
- const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Date.now();
- const {error}=await s.from("shops").insert({name,market_id:marketId,slug,owner_name:ownerName||null,phone:phone||null,is_medical_shop:isMedicalShop,doctor_visit_available:isMedicalShop&&doctorVisitAvailable,status:"pending",is_open:false});
+ const {error}=await s.rpc("admin_create_shop",{p_name:name,p_market_id:marketId,p_owner_name:ownerName||null,p_owner_email:ownerEmail,p_phone:phone||null,p_is_medical_shop:isMedicalShop,p_doctor_visit_available:doctorVisitAvailable});
  if(error)throw new Error(error.message);
- revalidatePath("/admin");revalidatePath("/shop");
+ revalidatePath("/admin");revalidatePath("/shop");revalidatePath("/");
 }
 
 export async function updateMedicalVisitRequest(formData:FormData){
@@ -93,13 +91,29 @@ export async function updateAdminListing(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/");
 }
-export async function updateAdminShop(formData:FormData){
- const s=await adminClient();
- const id=value(formData,"shopId"),name=value(formData,"name"),ownerName=value(formData,"ownerName"),phone=value(formData,"phone"),address=value(formData,"address"),description=value(formData,"description"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
- if(!id||name.length<2||ownerName.length<2||phone.replace(/\\D/g,"").length<10||address.length<3)throw new Error("Enter complete shop details.");
- if(isMedicalShop&&!phone)throw new Error("Medical shops must have a contact phone number.");
- // eslint-disable-next-line @typescript-eslint/no-explicit-any
- const {error}=await (s as any).from("shops").update({name,owner_name:ownerName,phone,address,description:description||null,is_medical_shop:isMedicalShop,doctor_visit_available:isMedicalShop&&doctorVisitAvailable,updated_at:new Date().toISOString()}).eq("id",id);
+export type ShopUpdateState={status:"idle"|"success"|"error";message:string};
+export async function updateAdminShop(_previous:ShopUpdateState,formData:FormData):Promise<ShopUpdateState>{
+ try{
+  const s:any=await adminClient();
+  const id=value(formData,"shopId"),name=value(formData,"name"),ownerName=value(formData,"ownerName"),ownerEmail=value(formData,"ownerEmail").toLowerCase(),phone=value(formData,"phone"),address=value(formData,"address"),description=value(formData,"description"),isMedicalShop=value(formData,"isMedicalShop")==="true",doctorVisitAvailable=value(formData,"doctorVisitAvailable")==="true";
+  if(!id||name.length<2||ownerName.length<2||phone.replace(/\\D/g,"").length<10||address.length<3||!ownerEmail)throw new Error("Enter complete shop details and a valid owner email.");
+  if(isMedicalShop&&!phone)throw new Error("Medical shops must have a contact phone number.");
+  const {error:ownerError}=await s.rpc("admin_set_shop_owner_email",{p_shop_id:id,p_owner_email:ownerEmail});
+  if(ownerError)throw new Error(ownerError.message);
+  const {error}=await s.from("shops").update({name,owner_name:ownerName,phone,address,description:description||null,is_medical_shop:isMedicalShop,doctor_visit_available:isMedicalShop&&doctorVisitAvailable,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error)throw new Error(error.message);
+  revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
+  return {status:"success",message:"Shop details saved successfully."};
+ }catch(error){return {status:"error",message:error instanceof Error?error.message:"Could not save shop details."};}
+}
+
+export async function adminAddShopListing(formData:FormData){
+ const s:any=await adminClient();
+ const shopId=value(formData,"shopId"),productId=value(formData,"productId"),price=Number(value(formData,"price")),unit=value(formData,"unit")||"kg";
+ if(!shopId||!productId||!Number.isFinite(price)||price<0||!unit||unit.length>32)throw new Error("Select a product and enter a valid price.");
+ const {data:shop,error:shopError}=await s.from("shops").select("id,status").eq("id",shopId).maybeSingle();
+ if(shopError||!shop||shop.status!=="approved")throw new Error("Only approved shops can list products.");
+ const {error}=await s.from("shop_listings").upsert({shop_id:shopId,product_id:productId,price,unit,stock_quantity:999999,is_available:true,status:"active"},{onConflict:"shop_id,product_id"});
  if(error)throw new Error(error.message);
  revalidatePath("/admin");revalidatePath("/");revalidatePath("/shop");
 }
