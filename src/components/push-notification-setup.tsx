@@ -22,15 +22,16 @@ export default function PushNotificationSetup({ audience }: { audience: "shop" |
 
   useEffect(() => {
     let active = true;
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-      setStatus("unsupported");
-      return;
-    }
-    if (Notification.permission === "denied") {
-      setStatus("denied");
-      return;
-    }
-    navigator.serviceWorker.getRegistration("/").then(async (registration) => {
+    Promise.resolve().then(async () => {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        if (active) setStatus("unsupported");
+        return;
+      }
+      if (Notification.permission === "denied") {
+        if (active) setStatus("denied");
+        return;
+      }
+      const registration = await navigator.serviceWorker.getRegistration("/");
       const subscription = await registration?.pushManager.getSubscription();
       if (active) setStatus(subscription && Notification.permission === "granted" ? "enabled" : "ready");
     }).catch(() => { if (active) setStatus("ready"); });
