@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import MedicalAssistance from "@/components/medical-assistance";
 import ReferralShareButton from "@/components/referral-share-button";
 import CustomerOrderTracker from "@/components/customer-order-tracker";
+import CustomerOrderTracker from "@/components/customer-order-tracker";
 
 type Market={id:string;name:string;district:string;village:string;market_translations?:{locale:string;name:string}[]};
 type ShopOption={id:string;listingId:string;name:string;price:number;unit:string;available:boolean;marketId:string;imageUrl?:string|null;productImageUrl?:string|null};
@@ -123,6 +124,7 @@ export default function MarketplaceClient({customerId,markets,products,categorie
   finally{setBusy(false);}
  }
  return <main className="marketplace-shell min-h-screen">
+  <CustomerOrderTracker customerId={customerId}/>
   <CustomerOrderTracker customerId={customerId}/>
   <header className="topbar"><div className="container nav-inner">
    <Link href="/" className="brand"><span className="brand-mark">हात</span><span>Haat <b>Bazaar</b><small>Apne Bazaar Se, Apne Ghar Tak</small></span></Link>
